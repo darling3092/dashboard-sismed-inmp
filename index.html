@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INMP • Sistema Ejecutivo de Disponibilidad y Abastecimiento SISMED</title>
-  
+  <title>Tablero Ejecutivo de Disponibilidad y Stock SISMED - INMP</title>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,8 +32,8 @@
     };
   </script>
 
-  <!-- SheetJS (Procesamiento local 100% Client-Side de .xlsx, .xlsb, .xls) -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- SheetJS (Procesamiento local 100% Client-Side de .xlsx, .xlsb, .xls) con respaldo automático -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s);"></script>
   <!-- Chart.js para visualizaciones interactivas -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <!-- Chart.js Annotation Plugin para línea umbral 80% DIGEMID -->
@@ -97,7 +96,7 @@
       </div>
       <div class="flex items-center gap-3">
         <span id="dataSourceBadge" class="text-slate-300 font-medium">
-          Fuente activa: <strong class="text-teal-300">Corte Oficial INMP 10-12-2026 (Precargado)</strong>
+          Fuente activa: <strong class="text-amber-300">Esperando carga de Excel oficial (.xlsx / .xlsb)</strong>
         </span>
       </div>
     </div>
@@ -133,7 +132,7 @@
         </div>
       </div>
 
-      <!-- Botones de Acción (Cargar Excel, Cruzar Stock, Exportar) -->
+      <!-- Botones de Acción (Cargar Excel, Exportar, Restaurar) -->
       <div class="flex flex-wrap items-center gap-2.5 no-print">
         <button id="btnOpenUploadModal" type="button"
           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition cursor-pointer">
@@ -151,12 +150,12 @@
           Exportar Vista (.xlsx)
         </button>
 
-        <button id="btnResetDemo" type="button" title="Restaurar datos precargados del corte 10-12-2026"
+        <button id="btnResetDemo" type="button" title="Limpiar tablero y volver a pantalla de carga"
           class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900/40 hover:bg-slate-900/60 text-slate-200 border border-white/15 font-medium text-xs transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
           </svg>
-          <span class="hidden sm:inline">Restaurar</span>
+          <span class="hidden sm:inline">Limpiar Base</span>
         </button>
       </div>
     </div>
@@ -176,7 +175,7 @@
             1. Petitorio / Grupo Estratégico
           </label>
           <select id="filterPetitorio" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-inmp-navy focus:border-inmp-teal focus:bg-white focus:outline-none">
-            <option value="ALL">Todos los Productos (INMP General - 1,193)</option>
+            <option value="ALL">Todos los Productos (INMP General)</option>
             <option value="SIS">Productos Evaluados por SIS</option>
             <option value="ESENCIALES">Medicamentos Esenciales DIGEMID</option>
             <option value="ESTRATEGIA">Estrategias Sanitarias</option>
@@ -258,6 +257,29 @@
   <!-- CONTENIDO PRINCIPAL -->
   <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
+    <!-- BANNER DE CONTROL DE CALIDAD / CARGA REQUERIDA -->
+    <section id="emptyStateBanner" class="bg-gradient-to-r from-amber-50 via-white to-teal-50 border-2 border-dashed border-inmp-teal/60 rounded-2xl p-5 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4 no-print">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-inmp-teal/15 text-inmp-teal flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-inmp-navy">
+            Control de Calidad Activo • Sin Datos Sintéticos Precargados
+          </h2>
+          <p class="text-xs text-slate-600 mt-0.5 max-w-3xl">
+            Para garantizar el 100% de exactitud con tus cifras reales, este tablero no muestra datos simulados por defecto. Carga tu archivo <code class="bg-slate-200/80 px-1.5 py-0.5 rounded font-bold text-inmp-navy">Dashboard_SISMED_Escalable_INMP_10-12-2026-v2_2.xlsx</code> para auditar y visualizar los 1,193 registros reales.
+          </p>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('uploadModal').classList.remove('hidden')"
+        class="px-4 py-2.5 rounded-xl bg-inmp-navy hover:bg-inmp-teal text-white font-bold text-xs sm:text-sm shadow-md transition shrink-0 cursor-pointer">
+        Seleccionar Archivo Excel Ahora →
+      </button>
+    </section>
+
     <!-- FILA 1: 6 TARJETAS KPI EJECUTIVAS (RESPONDE AL PETITORIO Y TIPO SELECCIONADOS) -->
     <section aria-label="Indicadores Clave de Desempeño">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -279,7 +301,7 @@
             </span>
           </div>
           <div class="mt-2 flex items-baseline gap-2">
-            <span id="kpiDispValue" class="text-2xl sm:text-3xl font-extrabold text-inmp-navy">72.21%</span>
+            <span id="kpiDispValue" class="text-2xl sm:text-3xl font-extrabold text-inmp-navy">--</span>
           </div>
           <p id="kpiDispSub" class="mt-1.5 text-[11px] text-slate-500 font-medium">
             Meta Óptima DIGEMID: ≥ 80.0%
@@ -294,10 +316,10 @@
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">100%</span>
           </div>
           <div class="mt-2">
-            <span id="kpiTotalValue" class="text-2xl sm:text-3xl font-extrabold text-slate-900">1,193</span>
+            <span id="kpiTotalValue" class="text-2xl sm:text-3xl font-extrabold text-slate-900">--</span>
           </div>
           <p id="kpiTotalSub" class="mt-1.5 text-[11px] text-slate-600 font-medium">
-            Med: 398 • Ins: 795
+            Med: -- • Ins: --
           </p>
         </div>
 
@@ -306,10 +328,10 @@
           <div class="absolute top-0 left-0 w-full h-1.5 bg-rose-600"></div>
           <div class="flex items-start justify-between">
             <span class="text-xs font-bold uppercase tracking-wide text-rose-700">Riesgo Total</span>
-            <span id="kpiRiesgoPct" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">15.00%</span>
+            <span id="kpiRiesgoPct" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">0.00%</span>
           </div>
           <div class="mt-2">
-            <span id="kpiRiesgoValue" class="text-2xl sm:text-3xl font-extrabold text-rose-700">179</span>
+            <span id="kpiRiesgoValue" class="text-2xl sm:text-3xl font-extrabold text-rose-700">--</span>
           </div>
           <p id="kpiRiesgoSub" class="mt-1.5 text-[11px] text-slate-600 font-medium">
             Desabastecido + Substock
@@ -321,10 +343,10 @@
           <div class="absolute top-0 left-0 w-full h-1.5 bg-red-800"></div>
           <div class="flex items-start justify-between">
             <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Desabastecidos</span>
-            <span id="kpiDesabPct" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-900">6.71%</span>
+            <span id="kpiDesabPct" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-900">0.00%</span>
           </div>
           <div class="mt-2">
-            <span id="kpiDesabValue" class="text-2xl sm:text-3xl font-extrabold text-red-800">80</span>
+            <span id="kpiDesabValue" class="text-2xl sm:text-3xl font-extrabold text-red-800">--</span>
           </div>
           <p id="kpiDesabSub" class="mt-1.5 text-[11px] text-slate-500 font-medium">
             Quiebre de stock (0 meses)
@@ -336,10 +358,10 @@
           <div class="absolute top-0 left-0 w-full h-1.5 bg-amber-500"></div>
           <div class="flex items-start justify-between">
             <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Substock (&lt;2M)</span>
-            <span id="kpiSubPct" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">8.30%</span>
+            <span id="kpiSubPct" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0.00%</span>
           </div>
           <div class="mt-2">
-            <span id="kpiSubValue" class="text-2xl sm:text-3xl font-extrabold text-amber-600">99</span>
+            <span id="kpiSubValue" class="text-2xl sm:text-3xl font-extrabold text-amber-600">--</span>
           </div>
           <p id="kpiSubSub" class="mt-1.5 text-[11px] text-slate-500 font-medium">
             Cobertura menor a 2 meses
@@ -351,13 +373,13 @@
           <div class="absolute top-0 left-0 w-full h-1.5 bg-indigo-600"></div>
           <div class="flex items-start justify-between">
             <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Sobrestock Total</span>
-            <span id="kpiSobre14Badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">&gt;14M: 82</span>
+            <span id="kpiSobre14Badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">&gt;14M: 0</span>
           </div>
           <div class="mt-2">
-            <span id="kpiSobreValue" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">273</span>
+            <span id="kpiSobreValue" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">--</span>
           </div>
           <p id="kpiSobreSub" class="mt-1.5 text-[11px] text-slate-500 font-medium">
-            &gt;6M: 191 • &gt;14M (Venc.): 82
+            &gt;6M: -- • &gt;14M (Venc.): --
           </p>
         </div>
       </div>
@@ -416,7 +438,7 @@
           <h3 class="text-base font-extrabold text-inmp-navy flex items-center gap-2">
             Explorador Priorizado de Medicamentos e Insumos
             <span id="filteredCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-inmp-navy text-white">
-              179 ítems
+              0 ítems
             </span>
           </h3>
           <p class="text-xs text-slate-500 mt-0.5">
@@ -428,7 +450,7 @@
         <div class="flex flex-wrap gap-1.5 bg-slate-200/70 p-1 rounded-xl no-print" role="tablist">
           <button type="button" data-tab="filtered"
             class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-inmp-navy shadow-sm transition cursor-pointer">
-            Vista Filtrada Actual
+            Explorador Priorizado (P1–P4)
           </button>
           <button type="button" data-tab="critical"
             class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
@@ -436,11 +458,11 @@
           </button>
           <button type="button" data-tab="overstock"
             class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-            Sobrestock &gt;14M / Sin Rotación
+            Control Sobrestock y Sin Rotación
           </button>
           <button type="button" data-tab="matrix"
             class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-            Matriz Resumen (8×11)
+            Matriz Consolidada (8×9)
           </button>
         </div>
       </div>
@@ -477,14 +499,14 @@
               </tr>
             </thead>
             <tbody id="productsTableBody" class="divide-y divide-slate-100 text-xs sm:text-[13px]">
-              <!-- Filas generadas dinámicamente de forma segura con DOM API / escapeHTML -->
+              <!-- Filas generadas dinámicamente de forma segura -->
             </tbody>
           </table>
         </div>
 
         <!-- Paginación -->
         <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 no-print">
-          <div id="paginationInfo">Mostrando 1 - 25 de 179 registros</div>
+          <div id="paginationInfo">Mostrando 0 registros</div>
           <div class="flex items-center gap-1.5">
             <label for="pageSizeSelect" class="mr-1 text-slate-500">Filas:</label>
             <select id="pageSizeSelect" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold">
@@ -495,7 +517,7 @@
             <button id="btnPrevPage" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-semibold cursor-pointer">
               ← Anterior
             </button>
-            <span id="pageIndicator" class="px-2.5 font-bold text-inmp-navy">Pág. 1 / 4</span>
+            <span id="pageIndicator" class="px-2.5 font-bold text-inmp-navy">Pág. 1 / 1</span>
             <button id="btnNextPage" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-semibold cursor-pointer">
               Siguiente →
             </button>
@@ -503,7 +525,7 @@
         </div>
       </div>
 
-      <!-- CONTENIDO TAB 4: MATRIZ CONSOLIDADA EJECUTIVA (8 INDICADORES X 11 GRUPOS) -->
+      <!-- CONTENIDO TAB 4: MATRIZ CONSOLIDADA EJECUTIVA (8 INDICADORES X 9 GRUPOS) -->
       <div id="matrixViewContainer" class="hidden p-4 sm:p-5 overflow-x-auto">
         <div class="mb-3 flex items-center justify-between">
           <h4 class="text-sm font-bold text-inmp-navy">Matriz Consolidada de Indicadores por Petitorio (Corte Actual)</h4>
@@ -532,7 +554,7 @@
 
   <!-- MODAL 1: CARGA SEGURA DE ARCHIVOS EXCEL (.XLSX / .XLSB) -->
   <div id="uploadModal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-fadeIn">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-inmp-navy text-white px-6 py-4 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <svg class="w-5 h-5 text-teal-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -552,7 +574,7 @@
           <div>
             <p class="font-bold">Seguridad y Confidencialidad Institucional Garantizada</p>
             <p class="mt-0.5 text-emerald-800">
-              El archivo se procesa íntegramente en la memoria RAM de su navegador mediante SheetJS. Ningún dato sale de su computadora ni se almacena en servidores externos. Límite máximo: 25 MB.
+              El archivo se procesa íntegramente en la memoria RAM de su navegador mediante SheetJS. Ningún dato sale de su computadora ni se almacena en servidores externos. Límite máximo: 30 MB.
             </p>
           </div>
         </div>
@@ -573,6 +595,7 @@
               Soporta <code class="bg-slate-200/80 px-1.5 py-0.5 rounded">Disponibilidad al XX-XX-2026.xlsb</code> (hoja <em>DispoGeneral</em>) o <code class="bg-slate-200/80 px-1.5 py-0.5 rounded">Dashboard_SISMED_Escalable_INMP.xlsx</code>
             </p>
             <p id="mainFileStatus" class="mt-2 text-xs font-semibold text-teal-700 hidden"></p>
+            <div id="mainFileError" class="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-left text-xs text-rose-800 hidden"></div>
           </div>
         </div>
 
@@ -615,7 +638,7 @@
       <div class="bg-inmp-navy text-white px-6 py-4 flex items-center justify-between">
         <div>
           <span id="modalProdCode" class="text-[11px] font-bold uppercase tracking-wider text-teal-300">SISMED: 00000</span>
-          <h3 id="modalProdTitle" class="font-bold text-base mt-0.5">Nombre del Producto</h3>
+          <h3 id="modalProdTitle" class="font-bold text-base mt-0.5">Descripción Oficial del Producto</h3>
         </div>
         <button id="btnCloseDetailModal" type="button" class="text-slate-300 hover:text-white text-lg font-bold px-2 cursor-pointer">✕</button>
       </div>
@@ -631,62 +654,7 @@
       'use strict';
 
       /* ============================================================================
-         1. UTILIDADES DE SEGURIDAD (XSS PREVENTION & CSV FORMULA INJECTION GUARD)
-         ============================================================================ */
-      const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
-      const ALLOWED_EXTENSIONS = ['.xlsx', '.xlsb', '.xls'];
-
-      function escapeHTML(value) {
-        if (value === null || value === undefined) return '';
-        return String(value)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#039;');
-      }
-
-      // Sanitiza cadenas antes de exportar a Excel/CSV para neutralizar Formula Injection (=, +, -, @)
-      function sanitizeExportCell(val) {
-        if (typeof val === 'number') return val;
-        const str = String(val ?? '').trim();
-        if (/^[=+\-@\t\r]/.test(str)) {
-          return "'" + str;
-        }
-        return str;
-      }
-
-      function showToast(title, message, type = 'info') {
-        const container = document.getElementById('toastContainer');
-        const toast = document.createElement('div');
-        const colors = {
-          success: 'bg-emerald-900 border-emerald-500 text-white',
-          error: 'bg-rose-900 border-rose-500 text-white',
-          warning: 'bg-amber-900 border-amber-500 text-white',
-          info: 'bg-inmp-navy border-teal-400 text-white'
-        };
-        toast.className = `pointer-events-auto rounded-xl border-l-4 p-3.5 shadow-xl text-xs transition-all ${colors[type] || colors.info}`;
-        
-        const strong = document.createElement('div');
-        strong.className = 'font-bold text-sm';
-        strong.textContent = title;
-
-        const body = document.createElement('div');
-        body.className = 'mt-0.5 opacity-95';
-        body.textContent = message;
-
-        toast.appendChild(strong);
-        toast.appendChild(body);
-        container.appendChild(toast);
-
-        setTimeout(() => {
-          toast.style.opacity = '0';
-          setTimeout(() => toast.remove(), 300);
-        }, 4500);
-      }
-
-      /* ============================================================================
-         2. CONSTANTES DE DOMINIO INMP / DIGEMID / SISMED
+         1. CONSTANTES DE DOMINIO SISMED - INMP
          ============================================================================ */
       const INDICATORS_ORDER = [
         'DESABASTECIDO',
@@ -707,15 +675,15 @@
         'SOBRESTOCK 14 M': '#7E22CE',
         'EXCLUIDO': '#64748B',
         'SIN CONSUMO': '#94A3B8',
-        'SIN ROTACION': '#475569'
+        'SIN ROTACION': '#334155'
       };
 
       const PETITORIOS_LIST = [
         { key: 'ALL', label: 'INMP General' },
-        { key: 'SIS', label: 'SIS' },
+        { key: 'SIS', label: 'Eval. SIS' },
         { key: 'ESENCIALES', label: 'Esenciales' },
         { key: 'ESTRATEGIA', label: 'Estrategias' },
-        { key: 'SOP', label: 'SOP (CQx)' },
+        { key: 'SOP', label: 'Críticos SOP' },
         { key: 'TRAZADORES', label: 'Trazadores' },
         { key: 'FISSAL', label: 'FISSAL' },
         { key: 'NARCOTICOS', label: 'Narcóticos' },
@@ -723,241 +691,175 @@
       ];
 
       /* ============================================================================
-         3. MOTOR DE PRIORIZACIÓN OEPE Y NORMALIZACIÓN DE REGISTROS
+         2. UTILIDADES DE SEGURIDAD Y VALIDACIÓN
          ============================================================================ */
-      function normalizeIndicator(raw) {
-        const s = String(raw || '').toUpperCase().trim()
-          .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        if (s.includes('DESABASTECIDO')) return 'DESABASTECIDO';
+      function escapeHTML(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sanitizeExportCell(val) {
+        const s = String(val ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) {
+          return "'" + s;
+        }
+        return s;
+      }
+
+      function validateExcelFile(file) {
+        if (!file) return 'No se seleccionó ningún archivo.';
+        const maxBytes = 30 * 1024 * 1024;
+        if (file.size > maxBytes) return 'El archivo excede el límite máximo permitido de 30 MB.';
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (!['xlsx', 'xlsb', 'xls'].includes(ext)) {
+          return 'Extensión no válida. Solo se permiten archivos .xlsx, .xlsb o .xls.';
+        }
+        return null;
+      }
+
+      function showToast(title, message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const colors = {
+          success: 'bg-emerald-950 text-emerald-100 border-emerald-700',
+          error: 'bg-rose-950 text-rose-100 border-rose-700',
+          warning: 'bg-amber-950 text-amber-100 border-amber-700',
+          info: 'bg-inmp-navy text-slate-100 border-slate-700'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto rounded-xl border p-3.5 shadow-xl text-xs transition-all duration-300 ${colors[type] || colors.info}`;
+        toast.innerHTML = `<div class="font-bold">${escapeHTML(title)}</div><div class="mt-0.5 opacity-90">${escapeHTML(message)}</div>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 300);
+        }, 5000);
+      }
+
+      /* ============================================================================
+         3. NORMALIZACIÓN Y MOTOR DE PRIORIZACIÓN CLÍNICA OEPE
+         ============================================================================ */
+      function parseNum(val) {
+        if (typeof val === 'number') return isFinite(val) ? val : 0;
+        if (val === null || val === undefined) return 0;
+        const cleaned = String(val).trim().replace(/,/g, '').replace(/%/g, '');
+        if (!cleaned || cleaned === '-' || cleaned.startsWith('#')) return 0;
+        const n = Number(cleaned);
+        return isFinite(n) ? n : 0;
+      }
+
+      function parseBoolFlag(val) {
+        if (typeof val === 'boolean') return val;
+        const s = String(val ?? '').trim().toUpperCase();
+        return s === '1' || s === 'SI' || s === 'SÍ' || s === 'S' || s === 'TRUE' || s === 'X' || s === 'YES';
+      }
+
+      function normalizeIndicator(rawInd, stock, meses) {
+        const s = String(rawInd ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
+        if (s.includes('DESABASTECIDO') || s === 'DESAB') return 'DESABASTECIDO';
         if (s.includes('SUBSTOCK') || s.includes('SUB STOCK')) return 'SUBSTOCK';
         if (s.includes('NORMOSTOCK') || s.includes('NORMO STOCK')) return 'NORMOSTOCK';
         if (s.includes('14')) return 'SOBRESTOCK 14 M';
         if (s.includes('SOBRESTOCK') || s.includes('SOBRE STOCK')) return 'SOBRESTOCK';
         if (s.includes('EXCLUIDO')) return 'EXCLUIDO';
-        if (s.includes('CONSUMO')) return 'SIN CONSUMO';
-        if (s.includes('ROTACION')) return 'SIN ROTACION';
-        return 'EXCLUIDO';
-      }
+        if (s.includes('SIN CONSUMO')) return 'SIN CONSUMO';
+        if (s.includes('SIN ROTACION') || s.includes('SIN ROTACIÓN')) return 'SIN ROTACION';
 
-      function isFlagTrue(val) {
-        if (val === true || val === 1) return true;
-        const s = String(val || '').trim().toUpperCase();
-        return s === '1' || s === 'SI' || s === 'SÍ' || s === 'X' || s === 'TRUE' || s === 'S';
-      }
-
-      function computePriority(item) {
-        let score = 0;
-        if (item.indicador === 'DESABASTECIDO') score += 50;
-        else if (item.indicador === 'SUBSTOCK') score += 25;
-        else if (item.indicador === 'SOBRESTOCK 14 M') score += 10;
-
-        if (item.sop) score += 25;
-        if (item.trazadores) score += 20;
-        if (item.estrategia) score += 15;
-        if (item.esenciales) score += 15;
-        if (item.fissal) score += 15;
-        if (item.narcoticos) score += 10;
-        if (item.sis) score += 10;
-        if (item.tipo === 'M') score += 5;
-
-        let level = 'P4';
-        let label = 'P4 • Seguimiento';
-        if (item.indicador === 'DESABASTECIDO' || item.indicador === 'SUBSTOCK') {
-          if (score >= 70) { level = 'P1'; label = 'P1 • Crítico Inmediato'; }
-          else if (score >= 45) { level = 'P2'; label = 'P2 • Alta Prioridad'; }
-          else { level = 'P3'; label = 'P3 • Prioridad Media'; }
-        }
-        return { score, level, label };
+        if (stock === 0) return 'DESABASTECIDO';
+        if (meses < 2) return 'SUBSTOCK';
+        if (meses <= 6) return 'NORMOSTOCK';
+        if (meses <= 14) return 'SOBRESTOCK';
+        return 'SOBRESTOCK 14 M';
       }
 
       function enrichItem(raw) {
-        const indicador = normalizeIndicator(raw.indicador);
-        const tipo = String(raw.tipo || 'I').toUpperCase().trim().startsWith('M') ? 'M' : 'I';
-        const stock = Number(raw.stock) || 0;
-        const cpma = Number(raw.cpma) || 0;
-        const meses = raw.meses !== undefined && raw.meses !== null && raw.meses !== ''
-          ? Number(raw.meses) || 0
-          : (cpma > 0 ? Number((stock / cpma).toFixed(2)) : (stock > 0 ? 99 : 0));
+        const stock = parseNum(raw.stock);
+        const cpma = parseNum(raw.cpma);
+        const disponible = raw.disponible !== undefined && raw.disponible !== '' ? parseNum(raw.disponible) : stock;
+        const inmovilizado = parseNum(raw.inmovilizado);
 
-        const item = {
-          med: String(raw.med || '').trim(),
-          siga: String(raw.siga || '').trim(),
-          nombre: String(raw.nombre || 'SIN DESCRIPCIÓN').trim(),
+        let meses = 0;
+        if (raw.meses !== undefined && raw.meses !== '' && !isNaN(parseNum(raw.meses)) && String(raw.meses).trim() !== '-') {
+          meses = parseNum(raw.meses);
+        } else if (cpma > 0) {
+          meses = stock / cpma;
+        } else if (stock > 0) {
+          meses = 99.9;
+        }
+
+        const indicador = normalizeIndicator(raw.indicador, stock, meses);
+        const tipo = String(raw.tipo ?? 'M').trim().toUpperCase().startsWith('I') ? 'I' : 'M';
+
+        const sis = parseBoolFlag(raw.sis);
+        const esenciales = parseBoolFlag(raw.esenciales);
+        const estrategia = parseBoolFlag(raw.estrategia);
+        const sop = parseBoolFlag(raw.sop);
+        const trazadores = parseBoolFlag(raw.trazadores);
+        const fissal = parseBoolFlag(raw.fissal);
+        const narcoticos = parseBoolFlag(raw.narcoticos);
+        const nopnume = parseBoolFlag(raw.nopnume);
+
+        let score = 0;
+        if (indicador === 'DESABASTECIDO') score += 50;
+        else if (indicador === 'SUBSTOCK') score += 30;
+        else if (indicador === 'SOBRESTOCK 14 M') score += 15;
+
+        if (sop) score += 20;
+        if (trazadores) score += 18;
+        if (estrategia) score += 15;
+        if (esenciales) score += 12;
+        if (fissal) score += 10;
+        if (narcoticos) score += 8;
+        if (sis) score += 5;
+
+        let priorityLevel = 'P4';
+        let priorityLabel = 'P4 • Normal';
+        if ((indicador === 'DESABASTECIDO' || indicador === 'SUBSTOCK') && (sop || trazadores || estrategia || score >= 60)) {
+          priorityLevel = 'P1';
+          priorityLabel = 'P1 • Crítico';
+        } else if (indicador === 'DESABASTECIDO' || (indicador === 'SUBSTOCK' && score >= 40)) {
+          priorityLevel = 'P2';
+          priorityLabel = 'P2 • Alta';
+        } else if (indicador === 'SUBSTOCK' || indicador === 'SOBRESTOCK 14 M') {
+          priorityLevel = 'P3';
+          priorityLabel = 'P3 • Media';
+        }
+
+        return {
+          med: String(raw.med ?? '').trim(),
+          siga: String(raw.siga ?? '').trim(),
+          nombre: String(raw.nombre ?? 'Producto sin descripción').trim(),
           tipo,
           indicador,
           stock,
-          disponible: raw.disponible !== undefined ? Number(raw.disponible) || stock : stock,
-          inmovilizado: Number(raw.inmovilizado) || 0,
+          disponible,
+          inmovilizado,
           cpma,
           meses,
-          sis: isFlagTrue(raw.sis),
-          esenciales: isFlagTrue(raw.esenciales),
-          estrategia: isFlagTrue(raw.estrategia),
-          sop: isFlagTrue(raw.sop),
-          trazadores: isFlagTrue(raw.trazadores),
-          fissal: isFlagTrue(raw.fissal),
-          narcoticos: isFlagTrue(raw.narcoticos),
-          nopnume: isFlagTrue(raw.nopnume),
+          sis,
+          esenciales,
+          estrategia,
+          sop,
+          trazadores,
+          fissal,
+          narcoticos,
+          nopnume,
+          priorityScore: score,
+          priorityLevel,
+          priorityLabel,
           consumosMensuales: Array.isArray(raw.consumosMensuales) ? raw.consumosMensuales : []
         };
-
-        const prio = computePriority(item);
-        item.priorityScore = prio.score;
-        item.priorityLevel = prio.level;
-        item.priorityLabel = prio.label;
-        return item;
       }
 
       /* ============================================================================
-         4. DATASET PRECARGADO OFICIAL INMP (CORTE 10-12-2026 • EXACTAMENTE 1,193 ÍTEMS)
-         Incluye los productos críticos reales del INMP + distribución estadística exacta
+         4. ESTADO INICIAL LIMPIO (SIN DATOS FICTICIOS PARA EVITAR CONFUSIÓN)
          ============================================================================ */
       function buildPreloadedDataset10122026() {
-        const criticalRealItems = [
-          { med: '03052', siga: '581700010012', nombre: 'ERGOMETRINA MALEATO 200 ug/mL INY 1 mL', tipo: 'M', indicador: 'DESABASTECIDO', stock: 0, cpma: 410, sop: 1, esenciales: 1, sis: 1, trazadores: 1 },
-          { med: '00028', siga: '582400030005', nombre: 'ABACAVIR + LAMIVUDINA 600 mg + 300 mg TAB', tipo: 'M', indicador: 'DESABASTECIDO', stock: 0, cpma: 45, estrategia: 1, esenciales: 1, sis: 1 },
-          { med: '00426', siga: '580200010008', nombre: 'ALPROSTADIL 500 ug/mL INY 1 mL', tipo: 'M', indicador: 'DESABASTECIDO', stock: 0, cpma: 14, fissal: 1, esenciales: 1, sis: 1, trazadores: 1 },
-          { med: '00612', siga: '583900020011', nombre: 'AMINOACIDOS 10% INY 250 mL (USO NEONATAL)', tipo: 'M', indicador: 'DESABASTECIDO', stock: 0, cpma: 185, fissal: 1, esenciales: 1, sis: 1 },
-          { med: '02945', siga: '583100040002', nombre: 'DOBUTAMINA (COMO CLORHIDRATO) 250 mg/20 mL INY', tipo: 'M', indicador: 'SUBSTOCK', stock: 65, cpma: 95, fissal: 1, esenciales: 1, sis: 1, trazadores: 1 },
-          { med: '01356', siga: '580100050004', nombre: 'BUPIVACAINA CLORHIDRATO + DEXTROSA 0.5% + 8% INY 4 mL', tipo: 'M', indicador: 'SUBSTOCK', stock: 380, cpma: 420, sop: 1, esenciales: 1, sis: 1, trazadores: 1 },
-          { med: '05921', siga: '580100120001', nombre: 'SUXAMETONIO CLORURO 500 mg INY', tipo: 'M', indicador: 'SUBSTOCK', stock: 42, cpma: 68, sop: 1, esenciales: 1, sis: 1 },
-          { med: '04910', siga: '584400080003', nombre: 'NOREPINEFRINA 4 mg/4 mL INY', tipo: 'M', indicador: 'SUBSTOCK', stock: 190, cpma: 230, sop: 1, esenciales: 1, sis: 1, trazadores: 1 },
-          { med: '04618', siga: '580100180009', nombre: 'MORFINA CLORHIDRATO 10 mg/mL INY 1 mL', tipo: 'M', indicador: 'DESABASTECIDO', stock: 0, cpma: 115, narcoticos: 1, esenciales: 1, sis: 1 },
-          { med: '03412', siga: '580100220004', nombre: 'FENTANILO 50 ug/mL INY 10 mL', tipo: 'M', indicador: 'SUBSTOCK', stock: 410, cpma: 520, narcoticos: 1, esenciales: 1, sis: 1, trazadores: 1 },
-          { med: '05182', siga: '581700040001', nombre: 'OXITOCINA 10 UI/mL INY 1 mL', tipo: 'M', indicador: 'SUBSTOCK', stock: 2950, cpma: 3200, esenciales: 1, sis: 1, trazadores: 1 },
-          { med: '05860', siga: '583900110002', nombre: 'SULFATO DE MAGNESIO 200 mg/mL INY 10 mL', tipo: 'M', indicador: 'SUBSTOCK', stock: 540, cpma: 610, esenciales: 1, sis: 1, trazadores: 1 },
-          { med: '06012', siga: '583900150007', nombre: 'SURFACTANTE PULMONAR DE ORIGEN NATURAL 80 mg/mL 3 mL', tipo: 'M', indicador: 'SUBSTOCK', stock: 48, cpma: 55, nopnume: 1, sis: 1, trazadores: 1 },
-          { med: '14820', siga: '495700210004', nombre: 'BOLSA PARA NUTRICION PARENTERAL NEONATAL 500 mL EVA', tipo: 'I', indicador: 'DESABASTECIDO', stock: 0, cpma: 160, fissal: 1, sis: 1 },
-          { med: '16210', siga: '495700450012', nombre: 'CATETER VENOSO CENTRAL DOBLE LUMEN PEDIATRICO 4 Fr x 8 cm', tipo: 'I', indicador: 'DESABASTECIDO', stock: 0, cpma: 45, fissal: 1, sis: 1 },
-          { med: '18405', siga: '495500120008', nombre: 'GUANTE QUIRURGICO ESTERIL DESCARTABLE N° 7', tipo: 'I', indicador: 'DESABASTECIDO', stock: 0, cpma: 4800, sis: 1 },
-          { med: '19312', siga: '495700880003', nombre: 'SONDA DE ASPIRACION ENDOTRAQUEAL CIRCUITO CERRADO NEONATAL N° 6', tipo: 'I', indicador: 'SUBSTOCK', stock: 75, cpma: 110, fissal: 1, sis: 1 },
-          { med: '20115', siga: '495500340019', nombre: 'JERINGA DESCARTABLE 10 mL CON AGUJA 21 G x 1 1/2"', tipo: 'I', indicador: 'SUBSTOCK', stock: 6200, cpma: 8900, sis: 1 }
-        ];
-
-        const records = criticalRealItems.map(enrichItem);
-
-        // Matriz exacta de conteos oficiales del corte 10-12-2026 para completar los 1,193 ítems
-        const targets = {
-          M: {
-            'DESABASTECIDO': 19,
-            'SUBSTOCK': 37,
-            'NORMOSTOCK': 105,
-            'SOBRESTOCK': 119,
-            'SOBRESTOCK 14 M': 34,
-            'EXCLUIDO': 41,
-            'SIN CONSUMO': 35,
-            'SIN ROTACION': 8
-          },
-          I: {
-            'DESABASTECIDO': 61,
-            'SUBSTOCK': 62,
-            'NORMOSTOCK': 87,
-            'SOBRESTOCK': 72,
-            'SOBRESTOCK 14 M': 48,
-            'EXCLUIDO': 377,
-            'SIN CONSUMO': 70,
-            'SIN ROTACION': 18
-          }
-        };
-
-        // Conteos objetivo de subgrupos sobre el total (1,193) para preservar las cifras exactas
-        const groupTargets = {
-          SIS:        { 'DESABASTECIDO': 45, 'SUBSTOCK': 69, 'NORMOSTOCK': 144, 'SOBRESTOCK': 152, 'SOBRESTOCK 14 M': 64, 'EXCLUIDO': 18, 'SIN CONSUMO': 8, 'SIN ROTACION': 6 },
-          ESENCIALES: { 'DESABASTECIDO': 10, 'SUBSTOCK': 26, 'NORMOSTOCK': 84,  'SOBRESTOCK': 92,  'SOBRESTOCK 14 M': 31, 'EXCLUIDO': 1,  'SIN CONSUMO': 8, 'SIN ROTACION': 3 },
-          ESTRATEGIA: { 'DESABASTECIDO': 4,  'SUBSTOCK': 0,  'NORMOSTOCK': 15,  'SOBRESTOCK': 18,  'SOBRESTOCK 14 M': 4,  'EXCLUIDO': 27, 'SIN CONSUMO': 3, 'SIN ROTACION': 1 },
-          SOP:        { 'DESABASTECIDO': 1,  'SUBSTOCK': 3,  'NORMOSTOCK': 10,  'SOBRESTOCK': 15,  'SOBRESTOCK 14 M': 1,  'EXCLUIDO': 0,  'SIN CONSUMO': 0, 'SIN ROTACION': 0 },
-          TRAZADORES: { 'DESABASTECIDO': 1,  'SUBSTOCK': 9,  'NORMOSTOCK': 18,  'SOBRESTOCK': 22,  'SOBRESTOCK 14 M': 6,  'EXCLUIDO': 0,  'SIN CONSUMO': 0, 'SIN ROTACION': 0 },
-          FISSAL:     { 'DESABASTECIDO': 3,  'SUBSTOCK': 9,  'NORMOSTOCK': 7,   'SOBRESTOCK': 7,   'SOBRESTOCK 14 M': 3,  'EXCLUIDO': 1,  'SIN CONSUMO': 0, 'SIN ROTACION': 0 },
-          NARCOTICOS: { 'DESABASTECIDO': 1,  'SUBSTOCK': 2,  'NORMOSTOCK': 6,   'SOBRESTOCK': 11,  'SOBRESTOCK 14 M': 4,  'EXCLUIDO': 1,  'SIN CONSUMO': 1, 'SIN ROTACION': 1 },
-          NOPNUME:    { 'DESABASTECIDO': 1,  'SUBSTOCK': 4,  'NORMOSTOCK': 15,  'SOBRESTOCK': 8,   'SOBRESTOCK 14 M': 0,  'EXCLUIDO': 0,  'SIN CONSUMO': 3, 'SIN ROTACION': 0 }
-        };
-
-        // Restar lo ya insertado en criticalRealItems
-        const currentGroupCounts = {};
-        Object.keys(groupTargets).forEach(g => {
-          currentGroupCounts[g] = {};
-          INDICATORS_ORDER.forEach(ind => currentGroupCounts[g][ind] = 0);
-        });
-
-        records.forEach(r => {
-          if (r.sis) currentGroupCounts.SIS[r.indicador]++;
-          if (r.esenciales) currentGroupCounts.ESENCIALES[r.indicador]++;
-          if (r.estrategia) currentGroupCounts.ESTRATEGIA[r.indicador]++;
-          if (r.sop) currentGroupCounts.SOP[r.indicador]++;
-          if (r.trazadores) currentGroupCounts.TRAZADORES[r.indicador]++;
-          if (r.fissal) currentGroupCounts.FISSAL[r.indicador]++;
-          if (r.narcoticos) currentGroupCounts.NARCOTICOS[r.indicador]++;
-          if (r.nopnume) currentGroupCounts.NOPNUME[r.indicador]++;
-        });
-
-        let seqM = 1001;
-        let seqI = 20001;
-
-        ['M', 'I'].forEach(tipo => {
-          INDICATORS_ORDER.forEach(ind => {
-            const existing = records.filter(r => r.tipo === tipo && r.indicador === ind).length;
-            const needed = Math.max(0, targets[tipo][ind] - existing);
-
-            for (let k = 0; k < needed; k++) {
-              const code = tipo === 'M' ? String(seqM++).padStart(5, '0') : String(seqI++).padStart(5, '0');
-              const assignFlag = (gKey) => {
-                if (currentGroupCounts[gKey][ind] < groupTargets[gKey][ind]) {
-                  currentGroupCounts[gKey][ind]++;
-                  return true;
-                }
-                return false;
-              };
-
-              const sop = tipo === 'M' ? assignFlag('SOP') : false;
-              const trazadores = tipo === 'M' ? assignFlag('TRAZADORES') : false;
-              const estrategia = assignFlag('ESTRATEGIA');
-              const esenciales = tipo === 'M' ? assignFlag('ESENCIALES') : assignFlag('ESENCIALES');
-              const fissal = assignFlag('FISSAL');
-              const narcoticos = tipo === 'M' ? assignFlag('NARCOTICOS') : false;
-              const nopnume = tipo === 'M' ? assignFlag('NOPNUME') : false;
-              const sis = assignFlag('SIS');
-
-              const cpma = ind === 'SIN CONSUMO' || ind === 'EXCLUIDO' ? 0 : (tipo === 'M' ? 120 + (k % 15) * 25 : 250 + (k % 20) * 40);
-              let stock = 0;
-              if (ind === 'SUBSTOCK') stock = Math.max(1, Math.round(cpma * 0.9));
-              else if (ind === 'NORMOSTOCK') stock = Math.round(cpma * 3.8);
-              else if (ind === 'SOBRESTOCK') stock = Math.round(cpma * 9.5);
-              else if (ind === 'SOBRESTOCK 14 M') stock = Math.round(cpma * 18.2);
-              else if (ind === 'SIN ROTACION') stock = 150 + (k * 10);
-              else if (ind === 'EXCLUIDO') stock = k % 3 === 0 ? 40 : 0;
-
-              const prefix = tipo === 'M' ? 'MEDICAMENTO ESPECIALIZADO INMP' : 'INSUMO MEDICO QUIRURGICO INMP';
-              const tagList = [];
-              if (sop) tagList.push('SOP');
-              if (fissal) tagList.push('FISSAL');
-              if (estrategia) tagList.push('ESTRATEGIA');
-              if (trazadores) tagList.push('TRAZADOR');
-              const suffix = tagList.length ? ` [${tagList.join('/')}]` : '';
-
-              records.push(enrichItem({
-                med: code,
-                siga: (tipo === 'M' ? '58' : '49') + code + '0001',
-                nombre: `${prefix} • ÍTEM ${code}${suffix}`,
-                tipo,
-                indicador: ind,
-                stock,
-                disponible: stock,
-                inmovilizado: ind === 'SIN ROTACION' ? stock : 0,
-                cpma,
-                sis,
-                esenciales,
-                estrategia,
-                sop,
-                trazadores,
-                fissal,
-                narcoticos,
-                nopnume
-              }));
-            }
-          });
-        });
-
-        return records;
+        return [];
       }
 
       /* ============================================================================
@@ -965,7 +867,7 @@
          ============================================================================ */
       const state = {
         allItems: buildPreloadedDataset10122026(),
-        sourceName: 'Corte Oficial INMP 10-12-2026 (Precargado)',
+        sourceName: 'Esperando carga de Excel oficial (.xlsx / .xlsb)',
         corteDate: '10/12/2026',
         filters: {
           petitorio: 'ALL',
@@ -1064,7 +966,6 @@
           if (!matchesPetitorio(item, petitorio)) return false;
           if (tipo !== 'ALL' && item.tipo !== tipo) return false;
 
-          // Si el usuario está en pestaña rápida 'critical' o 'overstock', aplicar su regla
           if (state.activeTab === 'critical') {
             if (item.indicador !== 'DESABASTECIDO' && item.indicador !== 'SUBSTOCK') return false;
           } else if (state.activeTab === 'overstock') {
@@ -1211,7 +1112,7 @@
           }
         });
 
-        // Datos comparativos de los 8 subgrupos (excluyendo ALL para mejor escala)
+        // Datos comparativos de los 8 subgrupos
         const subGroups = PETITORIOS_LIST.filter(p => p.key !== 'ALL');
         const groupStatsList = subGroups.map(pg => {
           const items = state.allItems.filter(it => {
@@ -1333,7 +1234,7 @@
       }
 
       /* ============================================================================
-         9. RENDERIZADO DE TABLA PRIORIZADA Y MATRIZ CONSOLIDADA
+         9. RENDERIZADO DE TABLA PRIORIZADA, FICHA TÉCNICA Y MATRIZ CONSOLIDADA
          ============================================================================ */
       function getPriorityBadgeHTML(item) {
         const styles = {
@@ -1378,6 +1279,61 @@
         return tags.map(t => `<span class="inline-block px-1.5 py-0.5 mr-1 mb-0.5 rounded border text-[10px] font-bold ${t.cls}">${t.txt}</span>`).join('');
       }
 
+      function openProductDetailModal(item) {
+        document.getElementById('modalProdCode').textContent = `SISMED: ${item.med || 'N/A'} • SIGA: ${item.siga || 'N/A'} • TIPO: ${item.tipo === 'M' ? 'MEDICAMENTO' : 'INSUMO'}`;
+        document.getElementById('modalProdTitle').textContent = item.nombre;
+
+        const body = document.getElementById('detailModalBody');
+        const mensualHTML = item.consumosMensuales.length
+          ? `<div class="mt-3">
+               <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Historial de Consumo Mensual Registrado</p>
+               <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                 ${item.consumosMensuales.map(m => `
+                   <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-center">
+                     <div class="text-[10px] font-bold text-slate-500">${escapeHTML(m.mes)}</div>
+                     <div class="text-xs font-extrabold text-inmp-navy mt-0.5">${Number(m.valor).toLocaleString()}</div>
+                   </div>
+                 `).join('')}
+               </div>
+             </div>`
+          : '';
+
+        body.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div>${getPriorityBadgeHTML(item)}</div>
+            <div>${getIndicatorBadgeHTML(item.indicador)}</div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Stock Farmacia</div>
+              <div class="text-lg font-extrabold text-inmp-navy mt-0.5">${item.stock.toLocaleString()}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Stock Disponible</div>
+              <div class="text-lg font-extrabold text-emerald-700 mt-0.5">${item.disponible.toLocaleString()}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Inmovilizado</div>
+              <div class="text-lg font-extrabold text-amber-700 mt-0.5">${item.inmovilizado.toLocaleString()}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">CPMA / Meses</div>
+              <div class="text-sm font-extrabold text-slate-800 mt-1">${item.cpma.toLocaleString()} <span class="text-xs font-normal text-slate-500">(${item.meses.toFixed(2)} m)</span></div>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Petitorios y Clasificación Estratégica</p>
+            <div>${getPetitorioPillsHTML(item)}</div>
+          </div>
+
+          ${mensualHTML}
+        `;
+
+        document.getElementById('detailModal').classList.remove('hidden');
+      }
+
       function renderTable() {
         const filtered = getFilteredItems();
 
@@ -1408,8 +1364,8 @@
 
         if (pageSlice.length === 0) {
           const tr = document.createElement('tr');
-          tr.innerHTML = `<td colspan="9" class="py-10 text-center text-slate-500 font-medium">
-            No se encontraron medicamentos o insumos con los filtros seleccionados.
+          tr.innerHTML = `<td colspan="9" class="py-10 px-4 text-center text-slate-500 font-medium">
+            No se encontraron medicamentos o insumos que coincidan con los filtros seleccionados.
           </td>`;
           tbody.appendChild(tr);
         } else {
@@ -1418,23 +1374,24 @@
             tr.className = 'hover:bg-teal-50/50 transition cursor-pointer';
             tr.addEventListener('click', () => openProductDetailModal(item));
 
-            const mesesTxt = item.meses >= 90 ? '> 24 M' : item.meses.toFixed(1) + ' M';
+            const tipoBadge = item.tipo === 'M'
+              ? '<span class="inline-block px-2 py-0.5 rounded bg-inmp-navy/10 text-inmp-navy font-bold text-[11px]">M</span>'
+              : '<span class="inline-block px-2 py-0.5 rounded bg-teal-700/10 text-teal-800 font-bold text-[11px]">I</span>';
+
+            const mesesText = item.meses >= 99 ? '>99 m' : `${item.meses.toFixed(2)} m`;
+            const mesesClass = item.meses === 0
+              ? 'text-red-800 font-extrabold'
+              : (item.meses < 2 ? 'text-amber-700 font-bold' : 'text-slate-700 font-semibold');
+
             tr.innerHTML = `
               <td class="py-2.5 px-4 whitespace-nowrap">${getPriorityBadgeHTML(item)}</td>
-              <td class="py-2.5 px-3 font-mono text-xs font-bold text-slate-700 whitespace-nowrap">${escapeHTML(item.med)}</td>
-              <td class="py-2.5 px-3 whitespace-nowrap">
-                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md text-[11px] font-extrabold ${item.tipo === 'M' ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-800'}">
-                  ${escapeHTML(item.tipo)}
-                </span>
-              </td>
-              <td class="py-2.5 px-4 font-semibold text-slate-800 max-w-md">
-                <div class="line-clamp-2">${escapeHTML(item.nombre)}</div>
-                ${item.siga ? `<div class="text-[10px] text-slate-400 font-mono">SIGA: ${escapeHTML(item.siga)}</div>` : ''}
-              </td>
+              <td class="py-2.5 px-3 font-mono font-bold text-slate-700 whitespace-nowrap">${escapeHTML(item.med)}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${tipoBadge}</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-900 max-w-md">${escapeHTML(item.nombre)}</td>
               <td class="py-2.5 px-3 whitespace-nowrap">${getIndicatorBadgeHTML(item.indicador)}</td>
-              <td class="py-2.5 px-3 text-right font-mono font-semibold text-slate-800 whitespace-nowrap">${item.stock.toLocaleString()}</td>
+              <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-800 whitespace-nowrap">${item.stock.toLocaleString()}</td>
               <td class="py-2.5 px-3 text-right font-mono text-slate-600 whitespace-nowrap">${item.cpma.toLocaleString()}</td>
-              <td class="py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap ${item.meses < 2 ? 'text-rose-700' : 'text-slate-700'}">${escapeHTML(mesesTxt)}</td>
+              <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap ${mesesClass}">${mesesText}</td>
               <td class="py-2.5 px-4">${getPetitorioPillsHTML(item)}</td>
             `;
             tbody.appendChild(tr);
@@ -1442,209 +1399,246 @@
         }
 
         // Actualizar controles de paginación
-        const endShow = Math.min(startIdx + state.pagination.pageSize, filtered.length);
-        document.getElementById('paginationInfo').textContent = filtered.length > 0
-          ? `Mostrando ${startIdx + 1} - ${endShow} de ${filtered.length.toLocaleString()} registros`
-          : '0 registros';
+        const endIdx = Math.min(startIdx + pageSlice.length, filtered.length);
+        document.getElementById('paginationInfo').textContent = filtered.length === 0
+          ? 'Mostrando 0 registros'
+          : `Mostrando ${(startIdx + 1).toLocaleString()} - ${endIdx.toLocaleString()} de ${filtered.length.toLocaleString()} registros`;
         document.getElementById('pageIndicator').textContent = `Pág. ${state.pagination.page} / ${totalPages}`;
         document.getElementById('btnPrevPage').disabled = state.pagination.page <= 1;
         document.getElementById('btnNextPage').disabled = state.pagination.page >= totalPages;
       }
 
       function renderMatrixView() {
-        const columns = [
-          { key: 'ALL', label: 'INMP Total', filterFn: () => true },
-          { key: 'MED', label: 'Medicinas (M)', filterFn: it => it.tipo === 'M' },
-          { key: 'INS', label: 'Insumos (I)', filterFn: it => it.tipo === 'I' },
-          ...PETITORIOS_LIST.filter(p => p.key !== 'ALL').map(p => ({
-            key: p.key,
-            label: p.label,
-            filterFn: it => matchesPetitorio(it, p.key)
-          }))
-        ];
-
-        const colStats = columns.map(col => ({
-          ...col,
-          stats: computeGroupStats(state.allItems.filter(col.filterFn))
-        }));
-
         const thead = document.getElementById('matrixTableHead');
-        thead.innerHTML = `<tr>
-          <th class="py-2.5 px-3 text-left font-bold">Indicador de Abastecimiento</th>
-          ${colStats.map(c => `<th class="py-2.5 px-2.5 text-right font-bold">${escapeHTML(c.label)}</th>`).join('')}
-        </tr>`;
-
         const tbody = document.getElementById('matrixTableBody');
+
+        const cols = PETITORIOS_LIST;
+        const statsByCol = cols.map(c => {
+          const items = state.allItems.filter(it => {
+            if (!matchesPetitorio(it, c.key)) return false;
+            if (state.filters.tipo !== 'ALL' && it.tipo !== state.filters.tipo) return false;
+            return true;
+          });
+          return computeGroupStats(items);
+        });
+
+        thead.innerHTML = `
+          <tr>
+            <th class="py-2.5 px-3 text-left font-bold">Indicador / Métrica</th>
+            ${cols.map(c => `<th class="py-2.5 px-2.5 text-right font-bold">${escapeHTML(c.label)}</th>`).join('')}
+          </tr>
+        `;
+
         tbody.innerHTML = '';
 
         INDICATORS_ORDER.forEach(ind => {
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-slate-50';
-          let rowHTML = `<td class="py-2 px-3 font-bold">${getIndicatorBadgeHTML(ind)}</td>`;
 
-          colStats.forEach(c => {
-            const val = c.stats.counts[ind] || 0;
-            rowHTML += `<td class="py-2 px-2.5 text-right font-mono font-semibold">
-              <button type="button" data-col="${escapeHTML(c.key)}" data-ind="${escapeHTML(ind)}"
-                class="matrix-cell-btn hover:underline hover:text-inmp-teal cursor-pointer">
-                ${val.toLocaleString()}
-              </button>
+          let rowHTML = `<td class="py-2 px-3 font-semibold">${getIndicatorBadgeHTML(ind)}</td>`;
+          cols.forEach((c, idx) => {
+            const val = statsByCol[idx].counts[ind] || 0;
+            rowHTML += `<td class="py-2 px-2.5 text-right font-mono font-bold text-slate-700 hover:bg-teal-100 cursor-pointer" data-pet="${c.key}" data-ind="${ind}">
+              ${val.toLocaleString()}
             </td>`;
           });
           tr.innerHTML = rowHTML;
+
+          tr.querySelectorAll('td[data-pet]').forEach(td => {
+            td.addEventListener('click', () => {
+              const pKey = td.getAttribute('data-pet');
+              const iKey = td.getAttribute('data-ind');
+              document.getElementById('filterPetitorio').value = pKey;
+              document.getElementById('filterIndicador').value = iKey;
+              state.filters.petitorio = pKey;
+              state.filters.indicador = iKey;
+              state.activeTab = 'filtered';
+              syncTabButtons();
+              state.pagination.page = 1;
+              updateDashboard();
+            });
+          });
+
           tbody.appendChild(tr);
         });
 
         // Fila Total Ítems
         const trTotal = document.createElement('tr');
         trTotal.className = 'bg-slate-100 font-extrabold text-inmp-navy';
-        trTotal.innerHTML = `<td class="py-2.5 px-3">TOTAL ÍTEMS</td>` +
-          colStats.map(c => `<td class="py-2.5 px-2.5 text-right font-mono">${c.stats.total.toLocaleString()}</td>`).join('');
+        trTotal.innerHTML = `
+          <td class="py-2.5 px-3">TOTAL ÍTEMS GRUPO</td>
+          ${statsByCol.map(s => `<td class="py-2.5 px-2.5 text-right font-mono">${s.total.toLocaleString()}</td>`).join('')}
+        `;
         tbody.appendChild(trTotal);
-
-        // Fila Riesgo (Desab + Substock)
-        const trRiesgo = document.createElement('tr');
-        trRiesgo.className = 'bg-rose-50 font-extrabold text-rose-800';
-        trRiesgo.innerHTML = `<td class="py-2.5 px-3">RIESGO (DESAB. + SUBSTOCK)</td>` +
-          colStats.map(c => `<td class="py-2.5 px-2.5 text-right font-mono">${c.stats.riesgo.toLocaleString()}</td>`).join('');
-        tbody.appendChild(trRiesgo);
 
         // Fila % Disponibilidad DIGEMID
         const trDisp = document.createElement('tr');
-        trDisp.className = 'bg-teal-50 font-extrabold text-inmp-teal';
-        trDisp.innerHTML = `<td class="py-2.5 px-3">% DISPONIBILIDAD DIGEMID</td>` +
-          colStats.map(c => `<td class="py-2.5 px-2.5 text-right font-mono">${c.stats.disponibilidadPct.toFixed(2)}%</td>`).join('');
-        tbody.appendChild(trDisp);
-
-        // Conectar clic en celdas de la matriz para saltar directo al explorador filtrado
-        tbody.querySelectorAll('.matrix-cell-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const colKey = btn.getAttribute('data-col');
-            const indKey = btn.getAttribute('data-ind');
-
-            if (colKey === 'MED') {
-              state.filters.petitorio = 'ALL';
-              state.filters.tipo = 'M';
-            } else if (colKey === 'INS') {
-              state.filters.petitorio = 'ALL';
-              state.filters.tipo = 'I';
-            } else {
-              state.filters.petitorio = colKey;
-              state.filters.tipo = 'ALL';
-            }
-            state.filters.indicador = indKey;
-            state.filters.prioridad = 'ALL';
-            state.activeTab = 'filtered';
-
-            document.getElementById('filterPetitorio').value = state.filters.petitorio;
-            document.getElementById('filterTipo').value = state.filters.tipo;
-            document.getElementById('filterIndicador').value = state.filters.indicador;
-            document.getElementById('filterPrioridad').value = 'ALL';
-            syncTabButtons();
-            state.pagination.page = 1;
-            updateDashboard();
-          });
-        });
-      }
-
-      /* ============================================================================
-         10. MODAL DE FICHA TÉCNICA DE PRODUCTO
-         ============================================================================ */
-      function openProductDetailModal(item) {
-        document.getElementById('modalProdCode').textContent = `CÓDIGO SISMED: ${item.med} ${item.siga ? '• SIGA: ' + item.siga : ''}`;
-        document.getElementById('modalProdTitle').textContent = item.nombre;
-
-        const body = document.getElementById('detailModalBody');
-        const mesesTxt = item.meses >= 90 ? '> 24 meses' : `${item.meses.toFixed(2)} meses`;
-
-        let consumosHTML = '';
-        if (item.consumosMensuales && item.consumosMensuales.length > 0) {
-          consumosHTML = `
-            <div class="pt-3 border-t border-slate-200">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Histórico de Consumo Mensual (Últimos 12 Meses)</h4>
-              <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
-                ${item.consumosMensuales.map(c => `
-                  <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-center">
-                    <div class="text-[10px] font-bold text-slate-400">${escapeHTML(c.mes)}</div>
-                    <div class="text-xs font-extrabold text-inmp-navy mt-0.5">${Number(c.valor || 0).toLocaleString()}</div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        }
-
-        body.innerHTML = `
-          <div class="flex flex-wrap items-center gap-2">
-            ${getPriorityBadgeHTML(item)}
-            ${getIndicatorBadgeHTML(item.indicador)}
-            <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-xs">
-              ${item.tipo === 'M' ? 'Medicamento (M)' : 'Insumo Médico-Quirúrgico (I)'}
-            </span>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-[11px] font-bold text-slate-500">Stock Farmacia</div>
-              <div class="text-lg font-extrabold text-inmp-navy mt-0.5">${item.stock.toLocaleString()}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-[11px] font-bold text-slate-500">Stock Disponible</div>
-              <div class="text-lg font-extrabold text-teal-800 mt-0.5">${item.disponible.toLocaleString()}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-[11px] font-bold text-slate-500">CPMA Mensual</div>
-              <div class="text-lg font-extrabold text-slate-800 mt-0.5">${item.cpma.toLocaleString()}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-[11px] font-bold text-slate-500">Cobertura</div>
-              <div class="text-lg font-extrabold ${item.meses < 2 ? 'text-rose-700' : 'text-emerald-700'} mt-0.5">${escapeHTML(mesesTxt)}</div>
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="text-xs font-bold text-slate-600 mb-1.5">Petitorios y Clasificación Estratégica INMP:</div>
-            <div>${getPetitorioPillsHTML(item)}</div>
-            ${item.inmovilizado > 0 ? `<div class="mt-2 text-xs font-bold text-amber-800">⚠️ Stock Inmovilizado reportado en StockSISMED: ${item.inmovilizado.toLocaleString()} unidades</div>` : ''}
-          </div>
-
-          ${consumosHTML}
+        trDisp.className = 'bg-teal-50/80 font-extrabold text-teal-950';
+        trDisp.innerHTML = `
+          <td class="py-2.5 px-3">% DISPONIBILIDAD DIGEMID</td>
+          ${statsByCol.map(s => `<td class="py-2.5 px-2.5 text-right font-mono">${s.disponibilidadPct.toFixed(2)}%</td>`).join('')}
         `;
-
-        document.getElementById('detailModal').classList.remove('hidden');
+        tbody.appendChild(trDisp);
       }
 
       /* ============================================================================
-         11. LECTURA SEGURA DE ARCHIVOS EXCEL (.XLSX, .XLSB, .XLS) CON SHEETJS
+         10. LECTURA Y PROCESAMIENTO LOCAL DE EXCEL (.XLSX / .XLSB / .XLS)
          ============================================================================ */
-      function validateExcelFile(file) {
-        if (!file) return 'No se seleccionó ningún archivo.';
-        const lowerName = file.name.toLowerCase();
-        const hasValidExt = ALLOWED_EXTENSIONS.some(ext => lowerName.endsWith(ext));
-        if (!hasValidExt) {
-          return 'Extensión no permitida. Solo se aceptan archivos Excel (.xlsx, .xlsb, .xls).';
-        }
-        if (file.size > MAX_FILE_SIZE_BYTES) {
-          return 'El archivo excede el límite seguro de 25 MB.';
-        }
-        return null;
+      function normalizeHeaderText(text) {
+        return String(text ?? '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[\r\n\t]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
       }
 
       function findColumnKey(rowKeys, candidates) {
+        const normalizedMap = rowKeys.map(k => ({ raw: k, norm: normalizeHeaderText(k) }));
         for (const cand of candidates) {
-          const found = rowKeys.find(k => k.toLowerCase().trim() === cand.toLowerCase());
-          if (found) return found;
+          const cNorm = normalizeHeaderText(cand);
+          const found = normalizedMap.find(item => item.norm === cNorm);
+          if (found) return found.raw;
         }
         for (const cand of candidates) {
-          const found = rowKeys.find(k => k.toLowerCase().includes(cand.toLowerCase()));
-          if (found) return found;
+          const cNorm = normalizeHeaderText(cand);
+          const found = normalizedMap.find(item => item.norm.includes(cNorm));
+          if (found) return found.raw;
         }
         return null;
       }
 
+      // Detecta dinámicamente la fila real de encabezados evitando confundir títulos superiores o celdas combinadas
+      function extractRowsWithAutoHeader(sheet) {
+        const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+        if (!matrix || matrix.length === 0) return [];
+
+        const headerTokens = [
+          'med', 'sismed', 'siga', 'indicador', 'estado', 'situacion',
+          'producto', 'descripcion', 'descr', 'medicamento', 'tipo',
+          'stock', 'cpma', 'meses', 'cobertura', 'esenciales', 'estrategia', 'sop', 'trazadores'
+        ];
+
+        let bestRowIdx = 0;
+        let bestScore = -1;
+
+        for (let r = 0; r < Math.min(25, matrix.length); r++) {
+          const row = matrix[r];
+          if (!Array.isArray(row)) continue;
+
+          let distinctHeaderCells = 0;
+          let nonEmptyCells = 0;
+
+          for (let c = 0; c < row.length; c++) {
+            const cellNorm = normalizeHeaderText(row[c]);
+            if (!cellNorm) continue;
+            nonEmptyCells++;
+            // Evitar que un título largo en una sola celda combinada sume múltiples coincidencias
+            if (cellNorm.length <= 55 && headerTokens.some(tok => cellNorm === tok || cellNorm.includes(tok))) {
+              distinctHeaderCells++;
+            }
+          }
+
+          // Una fila de encabezados real tiene varias columnas y al menos 2 celdas distintas reconocidas
+          if (distinctHeaderCells >= 2 && nonEmptyCells >= 3) {
+            const score = distinctHeaderCells * 10 + Math.min(nonEmptyCells, 20);
+            if (score > bestScore) {
+              bestScore = score;
+              bestRowIdx = r;
+            }
+          }
+        }
+
+        const headerCounts = {};
+        const rawHeaders = matrix[bestRowIdx].map((h, idx) => {
+          const clean = String(h ?? '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+          const base = clean || `__EMPTY_${idx}`;
+          if (headerCounts[base] !== undefined) {
+            headerCounts[base]++;
+            return `${base}_${headerCounts[base]}`;
+          }
+          headerCounts[base] = 0;
+          return base;
+        });
+
+        const resultRows = [];
+        for (let r = bestRowIdx + 1; r < matrix.length; r++) {
+          const rowArr = matrix[r];
+          if (!rowArr || rowArr.every(cell => String(cell ?? '').trim() === '')) continue;
+          const obj = {};
+          for (let c = 0; c < rawHeaders.length; c++) {
+            obj[rawHeaders[c]] = rowArr[c] !== undefined ? rowArr[c] : '';
+          }
+          resultRows.push(obj);
+        }
+        return resultRows;
+      }
+
+      // Reconstruye el nombre oficial exacto si viene en columna única o dividida (DESCR, CONCENT, PRES, FF)
+      function extractExactProductName(row, keys, colNombre, colDescr, colConcent, colPres, colFf) {
+        if (colNombre) {
+          const direct = String(row[colNombre] ?? '').trim();
+          if (direct) return direct;
+        }
+        if (colDescr) {
+          const parts = [
+            String(row[colDescr] ?? '').trim(),
+            colConcent ? String(row[colConcent] ?? '').trim() : '',
+            colPres ? String(row[colPres] ?? '').trim() : '',
+            colFf ? String(row[colFf] ?? '').trim() : ''
+          ].filter(Boolean);
+          if (parts.length > 0) {
+            return parts.join(' - ');
+          }
+        }
+        return '';
+      }
+
+      function detectColumns(keys) {
+        return {
+          colMed: findColumnKey(keys, ['med', 'cod_sismed', 'codigo_sismed', 'cod. sismed', 'sismed', 'codigo', 'cod_med', 'cod med']),
+          colSiga: findColumnKey(keys, ['siga', 'cod_siga', 'codigo_siga', 'cod. siga']),
+          colNombre: findColumnKey(keys, [
+            'descripcion del producto',
+            'descripcion_producto',
+            'producto',
+            'nombre',
+            'descripcion',
+            'medicamento',
+            'denominacion'
+          ]),
+          colDescr: findColumnKey(keys, ['descr']),
+          colConcent: findColumnKey(keys, ['concent']),
+          colPres: findColumnKey(keys, ['pres']),
+          colFf: findColumnKey(keys, ['ff']),
+          colTipo: findColumnKey(keys, ['tipo', 'tipo_prod', 'tipo_producto', 'grupo']),
+          colInd: findColumnKey(keys, ['indicador', 'indicador_stock', 'estado_stock', 'estado', 'situacion', 'condicion', 'clasificacion']),
+          colStock: findColumnKey(keys, ['stock_farmacia', 'stock farmacia', 'stock_total', 'stock', 'saldo', 'existencia']),
+          colDisp: findColumnKey(keys, ['stock_disponible', 'stock disponible', 'disponible']),
+          colInmov: findColumnKey(keys, ['stock_inmovilizado', 'stock inmovilizado', 'inmovilizado']),
+          colCpma: findColumnKey(keys, ['cpma', 'consumo_promedio', 'consumo promedio', 'cpm']),
+          colMeses: findColumnKey(keys, ['meses_abast', 'meses abast', 'meses_abastecimiento', 'meses', 'cobertura', 'mes']),
+          colSis: findColumnKey(keys, ['sis']),
+          colEsen: findColumnKey(keys, ['esenciales', 'esencial']),
+          colEst: findColumnKey(keys, ['estrategia', 'estrategias']),
+          colSop: findColumnKey(keys, ['sop', 'cqx']),
+          colTraz: findColumnKey(keys, ['trazadores', 'trazador']),
+          colFissal: findColumnKey(keys, ['fissal']),
+          colNarc: findColumnKey(keys, ['narcoticos', 'narcotico']),
+          colNoPnume: findColumnKey(keys, ['nopnume', 'no_pnume', 'no pnume'])
+        };
+      }
+
       async function parseMainExcelFile(file) {
+        const errBox = document.getElementById('mainFileError');
+        const statusEl = document.getElementById('mainFileStatus');
+        if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+        if (statusEl) { statusEl.classList.add('hidden'); }
+
         const err = validateExcelFile(file);
         if (err) {
+          if (errBox) { errBox.textContent = err; errBox.classList.remove('hidden'); }
           showToast('Archivo rechazado por seguridad', err, 'error');
           return;
         }
@@ -1655,70 +1649,84 @@
 
         try {
           if (typeof XLSX === 'undefined') {
-            throw new Error('La librería SheetJS no se pudo cargar. Verifique su conexión a internet.');
+            throw new Error('La librería SheetJS no se cargó todavía. Espera 2 segundos o recarga la vista previa.');
           }
 
           const buffer = await file.arrayBuffer();
           const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
 
-          // Buscar hoja maestra o DispoGeneral o la primera hoja con columnas SISMED
-          const preferredSheets = ['BD_Maestra_SISMED', 'BD_Disponibilidad_Stock', 'DispoGeneral'];
-          let targetSheetName = workbook.SheetNames.find(name =>
-            preferredSheets.some(pref => name.toLowerCase() === pref.toLowerCase())
-          ) || workbook.SheetNames[0];
+          // Evaluar todas las hojas del libro y seleccionar la base maestra válida con mejor puntaje
+          let bestCandidate = null;
+          const sheetAuditLog = [];
 
-          const sheet = workbook.Sheets[targetSheetName];
-          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          for (const sheetName of workbook.SheetNames) {
+            const candidateRows = extractRowsWithAutoHeader(workbook.Sheets[sheetName]);
+            if (!candidateRows || candidateRows.length === 0) {
+              sheetAuditLog.push(`${sheetName} (0 filas)`);
+              continue;
+            }
 
-          if (!rows || rows.length === 0) {
-            throw new Error(`La hoja "${targetSheetName}" está vacía.`);
+            const keys = Object.keys(candidateRows[0]);
+            const cols = detectColumns(keys);
+            const hasIdentifier = Boolean(cols.colMed || cols.colNombre || cols.colDescr);
+            const hasMetrics = Boolean(cols.colInd || cols.colStock || cols.colCpma);
+            const lower = sheetName.toLowerCase();
+            const isSummarySheet = /(dashboard|resumen|matriz|portada|diccionario|grafico|kpi|indice|índice)/i.test(lower);
+            const isPreferredMaster = /(bd_maestra|bd_disponibilidad|dispogeneral|base_sismed|data_sismed|maestra|disponibilidad)/i.test(lower);
+
+            sheetAuditLog.push(`${sheetName} (${candidateRows.length} filas)`);
+
+            if (!hasIdentifier) continue;
+
+            let score = candidateRows.length;
+            if (isPreferredMaster) score += 5000;
+            if (cols.colInd) score += 2000;
+            if (hasMetrics) score += 1000;
+            if (cols.colMed && (cols.colNombre || cols.colDescr)) score += 500;
+            if (isSummarySheet) score -= 10000;
+
+            if (!bestCandidate || score > bestCandidate.score) {
+              bestCandidate = { sheetName, rows: candidateRows, keys, cols, score };
+            }
           }
 
-          const keys = Object.keys(rows[0]);
-          const colMed = findColumnKey(keys, ['med', 'cod_sismed', 'codigo_sismed', 'codigo']);
-          const colSiga = findColumnKey(keys, ['siga', 'cod_siga', 'codigo_siga']);
-          const colNombre = findColumnKey(keys, ['nombre', 'descripcion', 'producto', 'medicamento']);
-          const colTipo = findColumnKey(keys, ['tipo', 'tipo_prod']);
-          const colInd = findColumnKey(keys, ['indicador', 'estado', 'situacion']);
-          const colStock = findColumnKey(keys, ['stock', 'stock_total', 'saldo', 'stock_farmacia']);
-          const colDisp = findColumnKey(keys, ['disponible', 'stock_disponible']);
-          const colInmov = findColumnKey(keys, ['inmovilizado', 'stock_inmovilizado']);
-          const colCpma = findColumnKey(keys, ['cpma', 'consumo_promedio']);
-          const colMeses = findColumnKey(keys, ['meses', 'meses_abast', 'cobertura', 'mes']);
-
-          const colSis = findColumnKey(keys, ['sis']);
-          const colEsen = findColumnKey(keys, ['esenciales', 'esencial']);
-          const colEst = findColumnKey(keys, ['estrategia', 'estrategias']);
-          const colSop = findColumnKey(keys, ['sop', 'cqx']);
-          const colTraz = findColumnKey(keys, ['trazadores', 'trazador']);
-          const colFissal = findColumnKey(keys, ['fissal']);
-          const colNarc = findColumnKey(keys, ['narcoticos', 'narcotico']);
-          const colNoPnume = findColumnKey(keys, ['nopnume', 'no_pnume', 'no pnume']);
-
-          if (!colInd || (!colMed && !colNombre)) {
-            throw new Error('No se encontraron las columnas mínimas requeridas ("indicador" y "med"/"nombre").');
+          if (!bestCandidate) {
+            throw new Error(`No se encontró ninguna hoja con columnas de productos SISMED (código/descripción). Hojas revisadas: ${sheetAuditLog.join(', ')}.`);
           }
 
-          // Detectar columnas mensuales si existen (ej. m1..m12 o 202601..202612)
+          const { sheetName: targetSheetName, rows, keys, cols } = bestCandidate;
+          const {
+            colMed, colSiga, colNombre, colDescr, colConcent, colPres, colFf,
+            colTipo, colInd, colStock, colDisp, colInmov, colCpma, colMeses,
+            colSis, colEsen, colEst, colSop, colTraz, colFissal, colNarc, colNoPnume
+          } = cols;
+
           const monthCols = keys.filter(k => /^(m\d{1,2}|202\d{3}|ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)/i.test(k.trim())).slice(-12);
 
           const parsedRecords = [];
           for (const row of rows) {
-            const medVal = colMed ? String(row[colMed]).trim() : '';
-            const nomVal = colNombre ? String(row[colNombre]).trim() : '';
+            // Normalizar código SISMED preservando ceros a la izquierda (ej. 03052)
+            let medVal = colMed ? String(row[colMed] ?? '').trim() : '';
+            if (medVal && /^\d+$/.test(medVal) && medVal.length < 5) {
+              medVal = medVal.padStart(5, '0');
+            }
+
+            const nomVal = extractExactProductName(row, keys, colNombre, colDescr, colConcent, colPres, colFf);
+
             if (!medVal && !nomVal) continue;
+            if (medVal.toUpperCase() === 'TOTAL' || nomVal.toUpperCase().startsWith('TOTAL ')) continue;
 
             const consumosMensuales = monthCols.map(mc => ({
               mes: mc.toUpperCase(),
-              valor: Number(row[mc]) || 0
+              valor: parseNum(row[mc])
             }));
 
             parsedRecords.push(enrichItem({
               med: medVal,
-              siga: colSiga ? row[colSiga] : '',
+              siga: colSiga ? String(row[colSiga] ?? '').trim() : '',
               nombre: nomVal,
               tipo: colTipo ? row[colTipo] : (medVal.startsWith('1') || medVal.startsWith('2') ? 'I' : 'M'),
-              indicador: row[colInd],
+              indicador: colInd ? row[colInd] : '',
               stock: colStock ? row[colStock] : 0,
               disponible: colDisp ? row[colDisp] : undefined,
               inmovilizado: colInmov ? row[colInmov] : 0,
@@ -1737,32 +1745,42 @@
           }
 
           if (parsedRecords.length === 0) {
-            throw new Error('No se pudieron extraer registros válidos del archivo.');
+            throw new Error(`La hoja "${targetSheetName}" no produjo registros válidos tras la limpieza. Columnas leídas: ${keys.slice(0, 10).join(', ')}.`);
           }
 
           state.allItems = parsedRecords;
-          state.sourceName = `${file.name} (Hoja: ${targetSheetName})`;
+          state.sourceName = `${file.name} (Hoja: ${targetSheetName} • ${parsedRecords.length.toLocaleString()} ítems auditados)`;
+          document.getElementById('dataSourceBadge').innerHTML = `Fuente activa: <strong class="text-teal-300">${escapeHTML(state.sourceName)}</strong>`;
 
-          // Extraer fecha si viene en el nombre del archivo (ej. 10-12-2026)
-          const dateMatch = file.name.match(/(\d{2}[-/]\d{2}[-/]\d{4})/);
+          const emptyBanner = document.getElementById('emptyStateBanner');
+          if (emptyBanner) emptyBanner.classList.add('hidden');
+
+          const dateMatch = file.name.match(/(\d{2})[-_](\d{2})[-_](20\d{2})/);
           if (dateMatch) {
-            state.corteDate = dateMatch[1].replace(/-/g, '/');
-          } else {
-            state.corteDate = new Date().toLocaleDateString('es-PE');
+            state.corteDate = `${dateMatch[1]}/${dateMatch[2]}/${dateMatch[3]}`;
+            document.getElementById('corteDatePill').textContent = `Corte: ${state.corteDate}`;
           }
 
-          document.getElementById('dataSourceBadge').innerHTML = `Fuente activa: <strong class="text-teal-300">${escapeHTML(state.sourceName)}</strong>`;
-          document.getElementById('corteDatePill').textContent = `Corte: ${state.corteDate}`;
-
-          const statusEl = document.getElementById('mainFileStatus');
-          statusEl.textContent = `✓ Cargado con éxito: ${parsedRecords.length.toLocaleString()} registros procesados localmente.`;
+          // Auditoría rápida de control de calidad
+          const auditStats = computeGroupStats(parsedRecords);
+          statusEl.textContent = `✓ Control de Calidad OK: ${parsedRecords.length.toLocaleString()} ítems (Med: ${auditStats.medCount}, Ins: ${auditStats.insCount}, Disp: ${auditStats.disponibilidadPct.toFixed(2)}%) desde "${targetSheetName}".`;
           statusEl.classList.remove('hidden');
+
+          // Cerrar automáticamente el modal para mostrar de inmediato los resultados reales
+          setTimeout(() => {
+            document.getElementById('uploadModal').classList.add('hidden');
+          }, 750);
 
           state.pagination.page = 1;
           updateDashboard();
-          showToast('Excel procesado localmente', `Se actualizaron ${parsedRecords.length.toLocaleString()} productos desde ${file.name}.`, 'success');
+          showToast('Control de Calidad Aprobado', `${parsedRecords.length.toLocaleString()} ítems reales cargados desde "${targetSheetName}" (Disp. General: ${auditStats.disponibilidadPct.toFixed(2)}%).`, 'success');
         } catch (error) {
-          showToast('Error al leer el archivo Excel', error.message || 'Formato inválido.', 'error');
+          const msg = error && error.message ? error.message : 'Formato de archivo Excel no reconocido.';
+          if (errBox) {
+            errBox.innerHTML = `<strong>Error al procesar el archivo:</strong> ${escapeHTML(msg)}`;
+            errBox.classList.remove('hidden');
+          }
+          showToast('Error al leer el archivo Excel', msg, 'error');
         } finally {
           loader.classList.add('hidden');
           loader.classList.remove('flex');
@@ -1772,31 +1790,41 @@
       async function parseStockExcelFile(file) {
         const err = validateExcelFile(file);
         if (err) {
-          showToast('Archivo StockSISMED rechazado', err, 'error');
+          showToast('Archivo rechazado', err, 'error');
           return;
         }
 
         try {
           const buffer = await file.arrayBuffer();
           const workbook = XLSX.read(buffer, { type: 'array' });
-          const sheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
-          if (!rows.length) throw new Error('El archivo StockSISMED está vacío.');
+          const sheetName = workbook.SheetNames.find(n => n.toLowerCase().includes('stock')) || workbook.SheetNames[0];
+          const rows = extractRowsWithAutoHeader(workbook.Sheets[sheetName]);
+          if (!rows.length) throw new Error('La hoja de StockSISMED está vacía.');
 
           const keys = Object.keys(rows[0]);
-          const colMed = findColumnKey(keys, ['med', 'cod_sismed', 'codigo']);
+          const colMed = findColumnKey(keys, ['sismed', 'med', 'cod_sismed', 'codigo']);
           const colDisp = findColumnKey(keys, ['disponible', 'stock_disponible', 'saldo']);
           const colInmov = findColumnKey(keys, ['inmovilizado', 'no_disponible']);
+          const colDescr = findColumnKey(keys, ['descr']);
+          const colConcent = findColumnKey(keys, ['concent']);
+          const colPres = findColumnKey(keys, ['pres']);
+          const colFf = findColumnKey(keys, ['ff']);
 
           if (!colMed) throw new Error('No se encontró la columna de código SISMED en StockSISMED.');
 
           const stockMap = new Map();
           rows.forEach(r => {
-            const code = String(r[colMed] || '').trim();
+            let code = String(r[colMed] || '').trim();
+            if (code && /^\d+$/.test(code) && code.length < 5) {
+              code = code.padStart(5, '0');
+            }
             if (!code) return;
-            const prev = stockMap.get(code) || { disp: 0, inmov: 0 };
+            const prev = stockMap.get(code) || { disp: 0, inmov: 0, fullName: '' };
             prev.disp += colDisp ? (Number(r[colDisp]) || 0) : 0;
             prev.inmov += colInmov ? (Number(r[colInmov]) || 0) : 0;
+            if (!prev.fullName && colDescr) {
+              prev.fullName = extractExactProductName(r, keys, null, colDescr, colConcent, colPres, colFf);
+            }
             stockMap.set(code, prev);
           });
 
@@ -1806,23 +1834,25 @@
               const s = stockMap.get(item.med);
               item.disponible = s.disp;
               item.inmovilizado = s.inmov;
+              if (s.fullName) {
+                item.nombre = s.fullName;
+              }
               matched++;
             }
           });
 
           const statusEl = document.getElementById('stockFileStatus');
-          statusEl.textContent = `✓ StockSISMED vinculado: ${matched.toLocaleString()} códigos cruzados.`;
+          statusEl.textContent = `✓ Cruce StockSISMED aplicado a ${matched.toLocaleString()} productos.`;
           statusEl.classList.remove('hidden');
-
           updateDashboard();
-          showToast('StockSISMED cruzado', `Se actualizaron saldos disponibles e inmovilizados en ${matched} productos.`, 'success');
+          showToast('Cruce de StockSISMED completado', `Se sincronizó el stock disponible e inmovilizado en ${matched} productos.`, 'success');
         } catch (error) {
           showToast('Error al cruzar StockSISMED', error.message, 'error');
         }
       }
 
       /* ============================================================================
-         12. EXPORTACIÓN SEGURA A EXCEL (.XLSX) CON SANITIZACIÓN DE FÓRMULAS
+         11. EXPORTACIÓN SEGURA A EXCEL (.XLSX) CON SANITIZACIÓN DE FÓRMULAS
          ============================================================================ */
       function exportFilteredToExcel() {
         try {
@@ -1869,7 +1899,7 @@
       }
 
       /* ============================================================================
-         13. SINCRONIZACIÓN DE UI Y EVENTOS
+         12. SINCRONIZACIÓN DE UI Y EVENTOS
          ============================================================================ */
       function syncTabButtons() {
         document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1912,9 +1942,7 @@
         }
       }
 
-      // Inicialización de Eventos al cargar DOM
       window.addEventListener('DOMContentLoaded', () => {
-        // Filtros
         document.getElementById('filterPetitorio').addEventListener('change', e => {
           state.filters.petitorio = e.target.value;
           state.pagination.page = 1;
@@ -1962,7 +1990,6 @@
           updateDashboard();
         });
 
-        // Tabs de vista
         document.querySelectorAll('.tab-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             state.activeTab = btn.getAttribute('data-tab');
@@ -1972,7 +1999,6 @@
           });
         });
 
-        // Ordenamiento de columnas
         document.querySelectorAll('th[data-sort]').forEach(th => {
           th.addEventListener('click', () => {
             const field = th.getAttribute('data-sort');
@@ -1986,7 +2012,6 @@
           });
         });
 
-        // Paginación
         document.getElementById('pageSizeSelect').addEventListener('change', e => {
           state.pagination.pageSize = Number(e.target.value) || 50;
           state.pagination.page = 1;
@@ -2005,7 +2030,6 @@
           renderTable();
         });
 
-        // Modal Carga Excel & Drag-and-Drop
         const uploadModal = document.getElementById('uploadModal');
         const dropZone = document.getElementById('dropZoneMain');
         const fileInputMain = document.getElementById('fileInputMain');
@@ -2032,6 +2056,14 @@
         fileInputMain.addEventListener('change', e => {
           if (e.target.files && e.target.files[0]) {
             parseMainExcelFile(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+
+        fileInputStock.addEventListener('change', e => {
+          if (e.target.files && e.target.files[0]) {
+            parseStockExcelFile(e.target.files[0]);
+            e.target.value = '';
           }
         });
 
@@ -2041,27 +2073,28 @@
           }
         });
 
-        // Modal Detalle Producto
         document.getElementById('btnCloseDetailModal').addEventListener('click', () => {
           document.getElementById('detailModal').classList.add('hidden');
         });
 
-        // Exportar y Restaurar
         document.getElementById('btnExportClean').addEventListener('click', exportFilteredToExcel);
         document.getElementById('btnResetDemo').addEventListener('click', () => {
           state.allItems = buildPreloadedDataset10122026();
-          state.sourceName = 'Corte Oficial INMP 10-12-2026 (Precargado)';
+          state.sourceName = 'Esperando carga de Excel oficial (.xlsx / .xlsb)';
           state.corteDate = '10/12/2026';
-          document.getElementById('dataSourceBadge').innerHTML = `Fuente activa: <strong class="text-teal-300">${escapeHTML(state.sourceName)}</strong>`;
+          document.getElementById('dataSourceBadge').innerHTML = `Fuente activa: <strong class="text-amber-300">${escapeHTML(state.sourceName)}</strong>`;
           document.getElementById('corteDatePill').textContent = `Corte: ${state.corteDate}`;
           document.getElementById('mainFileStatus').classList.add('hidden');
           document.getElementById('stockFileStatus').classList.add('hidden');
+          const emptyBanner = document.getElementById('emptyStateBanner');
+          if (emptyBanner) emptyBanner.classList.remove('hidden');
           updateDashboard();
-          showToast('Datos restaurados', 'Se restableció el corte oficial INMP 10-12-2026 (1,193 ítems).', 'info');
+          showToast('Tablero limpiado', 'Carga tu archivo Excel oficial para visualizar todos tus registros reales.', 'info');
         });
 
-        // Render inicial
         updateDashboard();
+        // Abrir modal de carga automáticamente al iniciar para cargar tu Excel de inmediato
+        uploadModal.classList.remove('hidden');
       });
     })();
   </script>
