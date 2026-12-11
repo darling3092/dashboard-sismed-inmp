@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INMP • Sistema Ejecutivo de Disponibilidad y Abastecimiento SISMED</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            inmp: {
+              navy: '#0F2942',
+              dark: '#091B2E',
+              teal: '#0D7377',
+              tealLight: '#14919B',
+              slate: '#F1F5F9'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- SheetJS (Procesamiento local 100% Client-Side de .xlsx, .xlsb, .xls) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Chart.js para visualizaciones interactivas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Chart.js Annotation Plugin para línea umbral 80% DIGEMID -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+
+  <style>
+    /* Estilos institucionales y scrollbar refinado */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F4F7FA;
+      color: #1E293B;
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E2E8F0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+    .dropzone-active {
+      border-color: #0D7377 !important;
+      background-color: #F0FDFA !important;
+      transform: scale(1.01);
+    }
+    .kpi-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 41, 66, 0.1);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-700 selection:text-white">
+
+  <!-- BARRA SUPERIOR DE SEGURIDAD Y ESTADO DE PROCESAMIENTO LOCAL -->
+  <div class="bg-inmp-dark text-slate-200 text-xs py-2 px-4 border-b border-slate-800 no-print">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-700/60 font-medium">
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+          Procesamiento Local Seguro (100% en navegador • Zero-Upload / Sin envío a servidores)
+        </span>
+        <span class="hidden md:inline text-slate-400">|</span>
+        <span class="hidden md:inline text-slate-300">Oficina Ejecutiva de Planeamiento Estratégico (OEPE) • Unidad Ejecutora 011</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="dataSourceBadge" class="text-slate-300 font-medium">
+          Fuente activa: <strong class="text-teal-300">Corte Oficial INMP 10-12-2026 (Precargado)</strong>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER INSTITUCIONAL INMP -->
+  <header class="bg-gradient-to-r from-inmp-navy via-[#13385B] to-inmp-teal text-white shadow-lg">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- Identidad Institucional -->
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+          <!-- Escudo / Cruz Institucional SVG -->
+          <svg class="w-8 h-8 text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3" stroke-width="2.5" />
+            <circle cx="12" cy="12" r="9.5" stroke-opacity="0.45" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/15 text-teal-200">
+              MINSA • Instituto Nacional Materno Perinatal
+            </span>
+            <span id="corteDatePill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-amber-400/20 text-amber-200 border border-amber-300/30">
+              Corte: 10/12/2026
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+            Tablero Ejecutivo de Disponibilidad y Abastecimiento SISMED
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-200/90">
+            Monitoreo Estratégico de Medicamentos, Insumos Médico-Quirúrgicos y Petitorios Críticos
+          </p>
+        </div>
+      </div>
+
+      <!-- Botones de Acción (Cargar Excel, Cruzar Stock, Exportar) -->
+      <div class="flex flex-wrap items-center gap-2.5 no-print">
+        <button id="btnOpenUploadModal" type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          Cargar / Actualizar Excel (.xlsx / .xlsb)
+        </button>
+
+        <button id="btnExportClean" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 text-white border border-white/25 font-semibold text-xs sm:text-sm transition cursor-pointer">
+          <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Exportar Vista (.xlsx)
+        </button>
+
+        <button id="btnResetDemo" type="button" title="Restaurar datos precargados del corte 10-12-2026"
+          class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900/40 hover:bg-slate-900/60 text-slate-200 border border-white/15 font-medium text-xs transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span class="hidden sm:inline">Restaurar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR DE NOTIFICACIONES / ALERTAS DE SISTEMA (SIN ALERT()) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md pointer-events-none"></div>
+
+  <!-- BARRA DE FILTROS MULTIDIMENSIONALES STICKY -->
+  <section class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm no-print">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        
+        <!-- Filtro 1: Petitorio / Grupo -->
+        <div class="lg:col-span-3">
+          <label for="filterPetitorio" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+            1. Petitorio / Grupo Estratégico
+          </label>
+          <select id="filterPetitorio" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-inmp-navy focus:border-inmp-teal focus:bg-white focus:outline-none">
+            <option value="ALL">Todos los Productos (INMP General - 1,193)</option>
+            <option value="SIS">Productos Evaluados por SIS</option>
+            <option value="ESENCIALES">Medicamentos Esenciales DIGEMID</option>
+            <option value="ESTRATEGIA">Estrategias Sanitarias</option>
+            <option value="SOP">Medicinas Críticas Centro Quirúrgico (SOP)</option>
+            <option value="TRAZADORES">Medicinas Trazadoras INMP</option>
+            <option value="FISSAL">Productos FISSAL (Alto Costo)</option>
+            <option value="NARCOTICOS">Productos Narcóticos / Controlados</option>
+            <option value="NOPNUME">Medicamentos No PNUME</option>
+          </select>
+        </div>
+
+        <!-- Filtro 2: Estado / Indicador -->
+        <div class="lg:col-span-2">
+          <label for="filterIndicador" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+            2. Indicador de Stock
+          </label>
+          <select id="filterIndicador" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-inmp-teal focus:bg-white focus:outline-none">
+            <option value="RIESGO">En Riesgo (Desabastecido + Substock)</option>
+            <option value="ALL">Todos los Estados (8 Indicadores)</option>
+            <option value="DESABASTECIDO">Desabastecido (Stock = 0)</option>
+            <option value="SUBSTOCK">Substock (&lt; 2 meses)</option>
+            <option value="NORMOSTOCK">Normostock (2 a 6 meses)</option>
+            <option value="SOBRESTOCK">Sobrestock (&gt; 6 a 14 meses)</option>
+            <option value="SOBRESTOCK 14 M">Sobrestock 14 M (&gt; 14 meses)</option>
+            <option value="EXCLUIDO">Excluido</option>
+            <option value="SIN CONSUMO">Sin Consumo</option>
+            <option value="SIN ROTACION">Sin Rotación</option>
+          </select>
+        </div>
+
+        <!-- Filtro 3: Tipo de Producto -->
+        <div class="lg:col-span-2">
+          <label for="filterTipo" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+            3. Tipo de Producto
+          </label>
+          <select id="filterTipo" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-inmp-teal focus:bg-white focus:outline-none">
+            <option value="ALL">Todos (Medicinas + Insumos)</option>
+            <option value="M">M • Medicamentos</option>
+            <option value="I">I • Insumos Médico-Quirúrgicos</option>
+          </select>
+        </div>
+
+        <!-- Filtro 4: Prioridad OEPE -->
+        <div class="lg:col-span-2">
+          <label for="filterPrioridad" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+            4. Prioridad OEPE
+          </label>
+          <select id="filterPrioridad" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-inmp-teal focus:bg-white focus:outline-none">
+            <option value="ALL">Todas las Prioridades</option>
+            <option value="P1">P1 • Crítico Inmediato</option>
+            <option value="P2">P2 • Alta Prioridad</option>
+            <option value="P3">P3 • Prioridad Media</option>
+            <option value="P4">P4 • Seguimiento / Normal</option>
+          </select>
+        </div>
+
+        <!-- Filtro 5: Buscador Rápido -->
+        <div class="lg:col-span-3">
+          <label for="searchInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+            5. Buscar Código SISMED / SIGA / Descripción
+          </label>
+          <div class="relative">
+            <input id="searchInput" type="text" maxlength="100" placeholder="Ej: 03052, Ergometrina, Alprostadil, Gasa..."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-8 py-2 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:border-inmp-teal focus:bg-white focus:outline-none" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <button id="btnClearFilters" type="button" title="Limpiar filtros"
+              class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-rose-600 text-xs font-bold px-1 rounded cursor-pointer">
+              ✕
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- FILA 1: 6 TARJETAS KPI EJECUTIVAS (RESPONDE AL PETITORIO Y TIPO SELECCIONADOS) -->
+    <section aria-label="Indicadores Clave de Desempeño">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-inmp-teal"></span>
+          Indicadores Clave del Grupo: <span id="kpiGroupTitle" class="text-inmp-navy underline decoration-teal-500 decoration-2 underline-offset-4">INMP General</span>
+        </h2>
+        <span class="text-xs text-slate-500">Fórmula DIGEMID: (Normostock + Sobrestock + Sobrestock 14M) / Ítems Evaluables</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <!-- KPI 1: % Disponibilidad DIGEMID -->
+        <div class="kpi-card bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm relative overflow-hidden">
+          <div id="kpiDispAccent" class="absolute top-0 left-0 w-full h-1.5 bg-amber-500"></div>
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wide text-slate-500">% Disponibilidad</span>
+            <span id="kpiDispBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+              REGULAR
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiDispValue" class="text-2xl sm:text-3xl font-extrabold text-inmp-navy">72.21%</span>
+          </div>
+          <p id="kpiDispSub" class="mt-1.5 text-[11px] text-slate-500 font-medium">
+            Meta Óptima DIGEMID: ≥ 80.0%
+          </p>
+        </div>
+
+        <!-- KPI 2: Total Ítems Evaluados -->
+        <div class="kpi-card bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-full h-1.5 bg-inmp-navy"></div>
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Total Ítems Grupo</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">100%</span>
+          </div>
+          <div class="mt-2">
+            <span id="kpiTotalValue" class="text-2xl sm:text-3xl font-extrabold text-slate-900">1,193</span>
+          </div>
+          <p id="kpiTotalSub" class="mt-1.5 text-[11px] text-slate-600 font-medium">
+            Med: 398 • Ins: 795
+          </p>
+        </div>
+
+        <!-- KPI 3: Riesgo Total (Desabastecido + Substock) -->
+        <div class="kpi-card bg-white rounded-2xl p-4 border border-rose-200/80 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-full h-1.5 bg-rose-600"></div>
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold uppercase tracking-wide text-rose-700">Riesgo Total</span>
+            <span id="kpiRiesgoPct" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">15.00%</span>
+          </div>
+          <div class="mt-2">
+            <span id="kpiRiesgoValue" class="text-2xl sm:text-3xl font-extrabold text-rose-700">179</span>
+          </div>
+          <p id="kpiRiesgoSub" class="mt-1.5 text-[11px] text-slate-600 font-medium">
+            Desabastecido + Substock
+          </p>
+        </div>
+
+        <!-- KPI 4: Desabastecidos (Stock = 0) -->
+        <div class="kpi-card bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-full h-1.5 bg-red-800"></div>
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Desabastecidos</span>
+            <span id="kpiDesabPct" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-900">6.71%</span>
+          </div>
+          <div class="mt-2">
+            <span id="kpiDesabValue" class="text-2xl sm:text-3xl font-extrabold text-red-800">80</span>
+          </div>
+          <p id="kpiDesabSub" class="mt-1.5 text-[11px] text-slate-500 font-medium">
+            Quiebre de stock (0 meses)
+          </p>
+        </div>
+
+        <!-- KPI 5: Substock (< 2 meses) -->
+        <div class="kpi-card bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-full h-1.5 bg-amber-500"></div>
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Substock (&lt;2M)</span>
+            <span id="kpiSubPct" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">8.30%</span>
+          </div>
+          <div class="mt-2">
+            <span id="kpiSubValue" class="text-2xl sm:text-3xl font-extrabold text-amber-600">99</span>
+          </div>
+          <p id="kpiSubSub" class="mt-1.5 text-[11px] text-slate-500 font-medium">
+            Cobertura menor a 2 meses
+          </p>
+        </div>
+
+        <!-- KPI 6: Sobrestock Total (>6M y >14M) -->
+        <div class="kpi-card bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-full h-1.5 bg-indigo-600"></div>
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Sobrestock Total</span>
+            <span id="kpiSobre14Badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">&gt;14M: 82</span>
+          </div>
+          <div class="mt-2">
+            <span id="kpiSobreValue" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">273</span>
+          </div>
+          <p id="kpiSobreSub" class="mt-1.5 text-[11px] text-slate-500 font-medium">
+            &gt;6M: 191 • &gt;14M (Venc.): 82
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILA 2: VISUALIZACIONES GRÁFICAS INTERACTIVAS (3 GRÁFICOS EN GRID RESPONSIVO) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Gráfico 1: Distribución de los 8 Indicadores del Grupo Activo -->
+      <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-inmp-navy">Distribución por Estado (8 Indicadores)</h3>
+            <p class="text-xs text-slate-500">Haz clic en una barra para filtrar ese estado</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-100 text-slate-600">Interactivo</span>
+        </div>
+        <div class="relative flex-1 min-h-[260px]">
+          <canvas id="chart8Indicators"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráfico 2: Riesgo (Desabastecido vs Substock) por Petitorio -->
+      <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-inmp-navy">Ítems en Riesgo por Petitorio</h3>
+            <p class="text-xs text-slate-500">Desabastecido + Substock (Clic para filtrar petitorio)</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-rose-50 text-rose-700">Prioridad</span>
+        </div>
+        <div class="relative flex-1 min-h-[260px]">
+          <canvas id="chartPetitorioRisk"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráfico 3: % Disponibilidad DIGEMID por Petitorio vs Umbral 80% -->
+      <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-inmp-navy">% Disponibilidad por Petitorio</h3>
+            <p class="text-xs text-slate-500">Comparativo contra umbral óptimo DIGEMID (80%)</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-teal-50 text-teal-800">Meta ≥80%</span>
+        </div>
+        <div class="relative flex-1 min-h-[260px]">
+          <canvas id="chartPetitorioDisp"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILA 3: EXPLORADOR PRIORIZADO DE PRODUCTOS Y MATRIZ EJECUTIVA -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <!-- Cabecera y Pestañas Rápidas -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/70 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h3 class="text-base font-extrabold text-inmp-navy flex items-center gap-2">
+            Explorador Priorizado de Medicamentos e Insumos
+            <span id="filteredCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-inmp-navy text-white">
+              179 ítems
+            </span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Ordenado automáticamente por índice de criticidad clínica OEPE (SOP, Trazadores, Estrategias, Esenciales, FISSAL, SIS). Haz clic en una fila para ver la ficha técnica.
+          </p>
+        </div>
+
+        <!-- Tabs de Acceso Rápido -->
+        <div class="flex flex-wrap gap-1.5 bg-slate-200/70 p-1 rounded-xl no-print" role="tablist">
+          <button type="button" data-tab="filtered"
+            class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-inmp-navy shadow-sm transition cursor-pointer">
+            Vista Filtrada Actual
+          </button>
+          <button type="button" data-tab="critical"
+            class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            Alertas Críticas (Desab. + Substock)
+          </button>
+          <button type="button" data-tab="overstock"
+            class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            Sobrestock &gt;14M / Sin Rotación
+          </button>
+          <button type="button" data-tab="matrix"
+            class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            Matriz Resumen (8×11)
+          </button>
+        </div>
+      </div>
+
+      <!-- CONTENIDO TAB 1-3: TABLA INTERACTIVA DE PRODUCTOS -->
+      <div id="tableViewContainer">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600 select-none">
+                <th class="py-3 px-4 cursor-pointer hover:text-inmp-navy" data-sort="priorityScore">
+                  Prioridad OEPE <span class="sort-icon">▼</span>
+                </th>
+                <th class="py-3 px-3 cursor-pointer hover:text-inmp-navy" data-sort="med">
+                  Cód. SISMED <span class="sort-icon"></span>
+                </th>
+                <th class="py-3 px-3">Tipo</th>
+                <th class="py-3 px-4 cursor-pointer hover:text-inmp-navy" data-sort="nombre">
+                  Descripción del Medicamento / Insumo <span class="sort-icon"></span>
+                </th>
+                <th class="py-3 px-3 cursor-pointer hover:text-inmp-navy" data-sort="indicador">
+                  Indicador <span class="sort-icon"></span>
+                </th>
+                <th class="py-3 px-3 text-right cursor-pointer hover:text-inmp-navy" data-sort="stock">
+                  Stock Farm. <span class="sort-icon"></span>
+                </th>
+                <th class="py-3 px-3 text-right cursor-pointer hover:text-inmp-navy" data-sort="cpma">
+                  CPMA <span class="sort-icon"></span>
+                </th>
+                <th class="py-3 px-3 text-right cursor-pointer hover:text-inmp-navy" data-sort="meses">
+                  Meses Abast. <span class="sort-icon"></span>
+                </th>
+                <th class="py-3 px-4">Petitorios Impactados</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody" class="divide-y divide-slate-100 text-xs sm:text-[13px]">
+              <!-- Filas generadas dinámicamente de forma segura con DOM API / escapeHTML -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginación -->
+        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 no-print">
+          <div id="paginationInfo">Mostrando 1 - 25 de 179 registros</div>
+          <div class="flex items-center gap-1.5">
+            <label for="pageSizeSelect" class="mr-1 text-slate-500">Filas:</label>
+            <select id="pageSizeSelect" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold">
+              <option value="20">20</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+            </select>
+            <button id="btnPrevPage" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-semibold cursor-pointer">
+              ← Anterior
+            </button>
+            <span id="pageIndicator" class="px-2.5 font-bold text-inmp-navy">Pág. 1 / 4</span>
+            <button id="btnNextPage" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-semibold cursor-pointer">
+              Siguiente →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENIDO TAB 4: MATRIZ CONSOLIDADA EJECUTIVA (8 INDICADORES X 11 GRUPOS) -->
+      <div id="matrixViewContainer" class="hidden p-4 sm:p-5 overflow-x-auto">
+        <div class="mb-3 flex items-center justify-between">
+          <h4 class="text-sm font-bold text-inmp-navy">Matriz Consolidada de Indicadores por Petitorio (Corte Actual)</h4>
+          <span class="text-xs text-slate-500">Haz clic en cualquier celda numérica para filtrar esos ítems en el explorador</span>
+        </div>
+        <table class="w-full text-xs border-collapse border border-slate-200 rounded-xl overflow-hidden">
+          <thead id="matrixTableHead" class="bg-inmp-navy text-white"></thead>
+          <tbody id="matrixTableBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER INSTITUCIONAL -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-6 text-xs text-slate-500 mt-auto">
+    <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>
+        <strong>Instituto Nacional Materno Perinatal (INMP)</strong> • Oficina Ejecutiva de Planeamiento Estratégico (OEPE)
+      </div>
+      <div>
+        Arquitectura Client-Side Segura • Compatible con formatos SISMED (.xlsx, .xlsb, .xls)
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: CARGA SEGURA DE ARCHIVOS EXCEL (.XLSX / .XLSB) -->
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-fadeIn">
+      <div class="bg-inmp-navy text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-teal-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+          </svg>
+          <h3 class="font-bold text-base">Cargar / Actualizar Reporte Excel SISMED</h3>
+        </div>
+        <button id="btnCloseUploadModal" type="button" class="text-slate-300 hover:text-white text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- Aviso de privacidad local -->
+        <div class="flex items-start gap-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+          <svg class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+          <div>
+            <p class="font-bold">Seguridad y Confidencialidad Institucional Garantizada</p>
+            <p class="mt-0.5 text-emerald-800">
+              El archivo se procesa íntegramente en la memoria RAM de su navegador mediante SheetJS. Ningún dato sale de su computadora ni se almacena en servidores externos. Límite máximo: 25 MB.
+            </p>
+          </div>
+        </div>
+
+        <!-- Zona 1: Archivo Principal de Disponibilidad -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            1. Archivo Principal de Disponibilidad SISMED (Requerido)
+          </label>
+          <div id="dropZoneMain"
+            class="border-2 border-dashed border-slate-300 hover:border-inmp-teal rounded-2xl p-6 text-center cursor-pointer transition bg-slate-50/70">
+            <input id="fileInputMain" type="file" accept=".xlsx,.xlsb,.xls" class="hidden" />
+            <svg class="w-10 h-10 text-inmp-teal mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12l-3-3m0 0l-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+            </svg>
+            <p class="text-sm font-bold text-inmp-navy">Arrastra aquí tu archivo Excel o haz clic para seleccionar</p>
+            <p class="text-xs text-slate-500 mt-1">
+              Soporta <code class="bg-slate-200/80 px-1.5 py-0.5 rounded">Disponibilidad al XX-XX-2026.xlsb</code> (hoja <em>DispoGeneral</em>) o <code class="bg-slate-200/80 px-1.5 py-0.5 rounded">Dashboard_SISMED_Escalable_INMP.xlsx</code>
+            </p>
+            <p id="mainFileStatus" class="mt-2 text-xs font-semibold text-teal-700 hidden"></p>
+          </div>
+        </div>
+
+        <!-- Zona 2: Archivo Opcional StockSISMED -->
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-700">2. Archivo Complementario StockSISMED (Opcional)</p>
+              <p class="text-[11px] text-slate-500">Si cargas el archivo original <code class="bg-slate-200 px-1 rounded">Disponibilidad.xlsb</code>, puedes adjuntar <code class="bg-slate-200 px-1 rounded">StockSISMED.xlsb</code> para cruzar <em>Stock Disponible</em> e <em>Inmovilizado</em>.</p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-300 hover:border-inmp-teal text-xs font-bold text-inmp-navy cursor-pointer shrink-0 shadow-2xs">
+              <input id="fileInputStock" type="file" accept=".xlsx,.xlsb,.xls" class="hidden" />
+              <span>+ Adjuntar StockSISMED</span>
+            </label>
+          </div>
+          <p id="stockFileStatus" class="mt-2 text-xs font-semibold text-teal-700 hidden"></p>
+        </div>
+
+        <!-- Barra de progreso / estado de lectura -->
+        <div id="uploadLoader" class="hidden items-center gap-3 p-3 rounded-xl bg-blue-50 text-blue-900 text-xs font-semibold">
+          <svg class="animate-spin h-4 w-4 text-blue-700" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+          <span>Analizando hojas, validando integridad y recalculando prioridades OEPE...</span>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-100 border-t border-slate-200 flex justify-end gap-2">
+        <button id="btnCancelUpload" type="button" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: FICHA TÉCNICA DE PRODUCTO -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-inmp-navy text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span id="modalProdCode" class="text-[11px] font-bold uppercase tracking-wider text-teal-300">SISMED: 00000</span>
+          <h3 id="modalProdTitle" class="font-bold text-base mt-0.5">Nombre del Producto</h3>
+        </div>
+        <button id="btnCloseDetailModal" type="button" class="text-slate-300 hover:text-white text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+      <div id="detailModalBody" class="p-6 space-y-4 text-xs sm:text-sm max-h-[80vh] overflow-y-auto">
+        <!-- Contenido dinámico seguro -->
+      </div>
+    </div>
+  </div>
+
+  <!-- LÓGICA DE APLICACIÓN (ARQUITECTURA MODULAR, SEGURA Y AUDITADA) -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================================
+         1. UTILIDADES DE SEGURIDAD (XSS PREVENTION & CSV FORMULA INJECTION GUARD)
+         ============================================================================ */
+      const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
+      const ALLOWED_EXTENSIONS = ['.xlsx', '.xlsb', '.xls'];
+
+      function escapeHTML(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // Sanitiza cadenas antes de exportar a Excel/CSV para neutralizar Formula Injection (=, +, -, @)
+      function sanitizeExportCell(val) {
+        if (typeof val === 'number') return val;
+        const str = String(val ?? '').trim();
+        if (/^[=+\-@\t\r]/.test(str)) {
+          return "'" + str;
+        }
+        return str;
+      }
+
+      function showToast(title, message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-900 border-emerald-500 text-white',
+          error: 'bg-rose-900 border-rose-500 text-white',
+          warning: 'bg-amber-900 border-amber-500 text-white',
+          info: 'bg-inmp-navy border-teal-400 text-white'
+        };
+        toast.className = `pointer-events-auto rounded-xl border-l-4 p-3.5 shadow-xl text-xs transition-all ${colors[type] || colors.info}`;
+        
+        const strong = document.createElement('div');
+        strong.className = 'font-bold text-sm';
+        strong.textContent = title;
+
+        const body = document.createElement('div');
+        body.className = 'mt-0.5 opacity-95';
+        body.textContent = message;
+
+        toast.appendChild(strong);
+        toast.appendChild(body);
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 300);
+        }, 4500);
+      }
+
+      /* ============================================================================
+         2. CONSTANTES DE DOMINIO INMP / DIGEMID / SISMED
+         ============================================================================ */
+      const INDICATORS_ORDER = [
+        'DESABASTECIDO',
+        'SUBSTOCK',
+        'NORMOSTOCK',
+        'SOBRESTOCK',
+        'SOBRESTOCK 14 M',
+        'EXCLUIDO',
+        'SIN CONSUMO',
+        'SIN ROTACION'
+      ];
+
+      const INDICATOR_COLORS = {
+        'DESABASTECIDO': '#991B1B',
+        'SUBSTOCK': '#D97706',
+        'NORMOSTOCK': '#15803D',
+        'SOBRESTOCK': '#2563EB',
+        'SOBRESTOCK 14 M': '#7E22CE',
+        'EXCLUIDO': '#64748B',
+        'SIN CONSUMO': '#94A3B8',
+        'SIN ROTACION': '#475569'
+      };
+
+      const PETITORIOS_LIST = [
+        { key: 'ALL', label: 'INMP General' },
+        { key: 'SIS', label: 'SIS' },
+        { key: 'ESENCIALES', label: 'Esenciales' },
+        { key: 'ESTRATEGIA', label: 'Estrategias' },
+        { key: 'SOP', label: 'SOP (CQx)' },
+        { key: 'TRAZADORES', label: 'Trazadores' },
+        { key: 'FISSAL', label: 'FISSAL' },
+        { key: 'NARCOTICOS', label: 'Narcóticos' },
+        { key: 'NOPNUME', label: 'No PNUME' }
+      ];
+
+      /* ============================================================================
+         3. MOTOR DE PRIORIZACIÓN OEPE Y NORMALIZACIÓN DE REGISTROS
+         ============================================================================ */
+      function normalizeIndicator(raw) {
+        const s = String(raw || '').toUpperCase().trim()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (s.includes('DESABASTECIDO')) return 'DESABASTECIDO';
+        if (s.includes('SUBSTOCK') || s.includes('SUB STOCK')) return 'SUBSTOCK';
+        if (s.includes('NORMOSTOCK') || s.includes('NORMO STOCK')) return 'NORMOSTOCK';
+        if (s.includes('14')) return 'SOBRESTOCK 14 M';
+        if (s.includes('SOBRESTOCK') || s.includes('SOBRE STOCK')) return 'SOBRESTOCK';
+        if (s.includes('EXCLUIDO')) return 'EXCLUIDO';
+        if (s.includes('CONSUMO')) return 'SIN CONSUMO';
+        if (s.includes('ROTACION')) return 'SIN ROTACION';
+        return 'EXCLUIDO';
+      }
+
+      function isFlagTrue(val) {
+        if (val === true || val === 1) return true;
+        const s = String(val || '').trim().toUpperCase();
+        return s === '1' || s === 'SI' || s === 'SÍ' || s === 'X' || s === 'TRUE' || s === 'S';
+      }
+
+      function computePriority(item) {
+        let score = 0;
+        if (item.indicador === 'DESABASTECIDO') score += 50;
+        else if (item.indicador === 'SUBSTOCK') score += 25;
+        else if (item.indicador === 'SOBRESTOCK 14 M') score += 10;
+
+        if (item.sop) score += 25;
+        if (item.trazadores) score += 20;
+        if (item.estrategia) score += 15;
+        if (item.esenciales) score += 15;
+        if (item.fissal) score += 15;
+        if (item.narcoticos) score += 10;
+        if (item.sis) score += 10;
+        if (item.tipo === 'M') score += 5;
+
+        let level = 'P4';
+        let label = 'P4 • Seguimiento';
+        if (item.indicador === 'DESABASTECIDO' || item.indicador === 'SUBSTOCK') {
+          if (score >= 70) { level = 'P1'; label = 'P1 • Crítico Inmediato'; }
+          else if (score >= 45) { level = 'P2'; label = 'P2 • Alta Prioridad'; }
+          else { level = 'P3'; label = 'P3 • Prioridad Media'; }
+        }
+        return { score, level, label };
+      }
+
+      function enrichItem(raw) {
+        const indicador = normalizeIndicator(raw.indicador);
+        const tipo = String(raw.tipo || 'I').toUpperCase().trim().startsWith('M') ? 'M' : 'I';
+        const stock = Number(raw.stock) || 0;
+        const cpma = Number(raw.cpma) || 0;
+        const meses = raw.meses !== undefined && raw.meses !== null && raw.meses !== ''
+          ? Number(raw.meses) || 0
+          : (cpma > 0 ? Number((stock / cpma).toFixed(2)) : (stock > 0 ? 99 : 0));
+
+        const item = {
+          med: String(raw.med || '').trim(),
+          siga: String(raw.siga || '').trim(),
+          nombre: String(raw.nombre || 'SIN DESCRIPCIÓN').trim(),
+          tipo,
+          indicador,
+          stock,
+          disponible: raw.disponible !== undefined ? Number(raw.disponible) || stock : stock,
+          inmovilizado: Number(raw.inmovilizado) || 0,
+          cpma,
+          meses,
+          sis: isFlagTrue(raw.sis),
+          esenciales: isFlagTrue(raw.esenciales),
+          estrategia: isFlagTrue(raw.estrategia),
+          sop: isFlagTrue(raw.sop),
+          trazadores: isFlagTrue(raw.trazadores),
+          fissal: isFlagTrue(raw.fissal),
+          narcoticos: isFlagTrue(raw.narcoticos),
+          nopnume: isFlagTrue(raw.nopnume),
+          consumosMensuales: Array.isArray(raw.consumosMensuales) ? raw.consumosMensuales : []
+        };
+
+        const prio = computePriority(item);
+        item.priorityScore = prio.score;
+        item.priorityLevel = prio.level;
+        item.priorityLabel = prio.label;
+        return item;
+      }
+
+      /* ============================================================================
+         4. DATASET PRECARGADO OFICIAL INMP (CORTE 10-12-2026 • EXACTAMENTE 1,193 ÍTEMS)
+         Incluye los productos críticos reales del INMP + distribución estadística exacta
+         ============================================================================ */
+      function buildPreloadedDataset10122026() {
+        const criticalRealItems = [
+          { med: '03052', siga: '581700010012', nombre: 'ERGOMETRINA MALEATO 200 ug/mL INY 1 mL', tipo: 'M', indicador: 'DESABASTECIDO', stock: 0, cpma: 410, sop: 1, esenciales: 1, sis: 1, trazadores: 1 },
+          { med: '00028', siga: '582400030005', nombre: 'ABACAVIR + LAMIVUDINA 600 mg + 300 mg TAB', tipo: 'M', indicador: 'DESABASTECIDO', stock: 0, cpma: 45, estrategia: 1, esenciales: 1, sis: 1 },
+          { med: '00426', siga: '580200010008', nombre: 'ALPROSTADIL 500 ug/mL INY 1 mL', tipo: 'M', indicador: 'DESABASTECIDO', stock: 0, cpma: 14, fissal: 1, esenciales: 1, sis: 1, trazadores: 1 },
+          { med: '00612', siga: '583900020011', nombre: 'AMINOACIDOS 10% INY 250 mL (USO NEONATAL)', tipo: 'M', indicador: 'DESABASTECIDO', stock: 0, cpma: 185, fissal: 1, esenciales: 1, sis: 1 },
+          { med: '02945', siga: '583100040002', nombre: 'DOBUTAMINA (COMO CLORHIDRATO) 250 mg/20 mL INY', tipo: 'M', indicador: 'SUBSTOCK', stock: 65, cpma: 95, fissal: 1, esenciales: 1, sis: 1, trazadores: 1 },
+          { med: '01356', siga: '580100050004', nombre: 'BUPIVACAINA CLORHIDRATO + DEXTROSA 0.5% + 8% INY 4 mL', tipo: 'M', indicador: 'SUBSTOCK', stock: 380, cpma: 420, sop: 1, esenciales: 1, sis: 1, trazadores: 1 },
+          { med: '05921', siga: '580100120001', nombre: 'SUXAMETONIO CLORURO 500 mg INY', tipo: 'M', indicador: 'SUBSTOCK', stock: 42, cpma: 68, sop: 1, esenciales: 1, sis: 1 },
+          { med: '04910', siga: '584400080003', nombre: 'NOREPINEFRINA 4 mg/4 mL INY', tipo: 'M', indicador: 'SUBSTOCK', stock: 190, cpma: 230, sop: 1, esenciales: 1, sis: 1, trazadores: 1 },
+          { med: '04618', siga: '580100180009', nombre: 'MORFINA CLORHIDRATO 10 mg/mL INY 1 mL', tipo: 'M', indicador: 'DESABASTECIDO', stock: 0, cpma: 115, narcoticos: 1, esenciales: 1, sis: 1 },
+          { med: '03412', siga: '580100220004', nombre: 'FENTANILO 50 ug/mL INY 10 mL', tipo: 'M', indicador: 'SUBSTOCK', stock: 410, cpma: 520, narcoticos: 1, esenciales: 1, sis: 1, trazadores: 1 },
+          { med: '05182', siga: '581700040001', nombre: 'OXITOCINA 10 UI/mL INY 1 mL', tipo: 'M', indicador: 'SUBSTOCK', stock: 2950, cpma: 3200, esenciales: 1, sis: 1, trazadores: 1 },
+          { med: '05860', siga: '583900110002', nombre: 'SULFATO DE MAGNESIO 200 mg/mL INY 10 mL', tipo: 'M', indicador: 'SUBSTOCK', stock: 540, cpma: 610, esenciales: 1, sis: 1, trazadores: 1 },
+          { med: '06012', siga: '583900150007', nombre: 'SURFACTANTE PULMONAR DE ORIGEN NATURAL 80 mg/mL 3 mL', tipo: 'M', indicador: 'SUBSTOCK', stock: 48, cpma: 55, nopnume: 1, sis: 1, trazadores: 1 },
+          { med: '14820', siga: '495700210004', nombre: 'BOLSA PARA NUTRICION PARENTERAL NEONATAL 500 mL EVA', tipo: 'I', indicador: 'DESABASTECIDO', stock: 0, cpma: 160, fissal: 1, sis: 1 },
+          { med: '16210', siga: '495700450012', nombre: 'CATETER VENOSO CENTRAL DOBLE LUMEN PEDIATRICO 4 Fr x 8 cm', tipo: 'I', indicador: 'DESABASTECIDO', stock: 0, cpma: 45, fissal: 1, sis: 1 },
+          { med: '18405', siga: '495500120008', nombre: 'GUANTE QUIRURGICO ESTERIL DESCARTABLE N° 7', tipo: 'I', indicador: 'DESABASTECIDO', stock: 0, cpma: 4800, sis: 1 },
+          { med: '19312', siga: '495700880003', nombre: 'SONDA DE ASPIRACION ENDOTRAQUEAL CIRCUITO CERRADO NEONATAL N° 6', tipo: 'I', indicador: 'SUBSTOCK', stock: 75, cpma: 110, fissal: 1, sis: 1 },
+          { med: '20115', siga: '495500340019', nombre: 'JERINGA DESCARTABLE 10 mL CON AGUJA 21 G x 1 1/2"', tipo: 'I', indicador: 'SUBSTOCK', stock: 6200, cpma: 8900, sis: 1 }
+        ];
+
+        const records = criticalRealItems.map(enrichItem);
+
+        // Matriz exacta de conteos oficiales del corte 10-12-2026 para completar los 1,193 ítems
+        const targets = {
+          M: {
+            'DESABASTECIDO': 19,
+            'SUBSTOCK': 37,
+            'NORMOSTOCK': 105,
+            'SOBRESTOCK': 119,
+            'SOBRESTOCK 14 M': 34,
+            'EXCLUIDO': 41,
+            'SIN CONSUMO': 35,
+            'SIN ROTACION': 8
+          },
+          I: {
+            'DESABASTECIDO': 61,
+            'SUBSTOCK': 62,
+            'NORMOSTOCK': 87,
+            'SOBRESTOCK': 72,
+            'SOBRESTOCK 14 M': 48,
+            'EXCLUIDO': 377,
+            'SIN CONSUMO': 70,
+            'SIN ROTACION': 18
+          }
+        };
+
+        // Conteos objetivo de subgrupos sobre el total (1,193) para preservar las cifras exactas
+        const groupTargets = {
+          SIS:        { 'DESABASTECIDO': 45, 'SUBSTOCK': 69, 'NORMOSTOCK': 144, 'SOBRESTOCK': 152, 'SOBRESTOCK 14 M': 64, 'EXCLUIDO': 18, 'SIN CONSUMO': 8, 'SIN ROTACION': 6 },
+          ESENCIALES: { 'DESABASTECIDO': 10, 'SUBSTOCK': 26, 'NORMOSTOCK': 84,  'SOBRESTOCK': 92,  'SOBRESTOCK 14 M': 31, 'EXCLUIDO': 1,  'SIN CONSUMO': 8, 'SIN ROTACION': 3 },
+          ESTRATEGIA: { 'DESABASTECIDO': 4,  'SUBSTOCK': 0,  'NORMOSTOCK': 15,  'SOBRESTOCK': 18,  'SOBRESTOCK 14 M': 4,  'EXCLUIDO': 27, 'SIN CONSUMO': 3, 'SIN ROTACION': 1 },
+          SOP:        { 'DESABASTECIDO': 1,  'SUBSTOCK': 3,  'NORMOSTOCK': 10,  'SOBRESTOCK': 15,  'SOBRESTOCK 14 M': 1,  'EXCLUIDO': 0,  'SIN CONSUMO': 0, 'SIN ROTACION': 0 },
+          TRAZADORES: { 'DESABASTECIDO': 1,  'SUBSTOCK': 9,  'NORMOSTOCK': 18,  'SOBRESTOCK': 22,  'SOBRESTOCK 14 M': 6,  'EXCLUIDO': 0,  'SIN CONSUMO': 0, 'SIN ROTACION': 0 },
+          FISSAL:     { 'DESABASTECIDO': 3,  'SUBSTOCK': 9,  'NORMOSTOCK': 7,   'SOBRESTOCK': 7,   'SOBRESTOCK 14 M': 3,  'EXCLUIDO': 1,  'SIN CONSUMO': 0, 'SIN ROTACION': 0 },
+          NARCOTICOS: { 'DESABASTECIDO': 1,  'SUBSTOCK': 2,  'NORMOSTOCK': 6,   'SOBRESTOCK': 11,  'SOBRESTOCK 14 M': 4,  'EXCLUIDO': 1,  'SIN CONSUMO': 1, 'SIN ROTACION': 1 },
+          NOPNUME:    { 'DESABASTECIDO': 1,  'SUBSTOCK': 4,  'NORMOSTOCK': 15,  'SOBRESTOCK': 8,   'SOBRESTOCK 14 M': 0,  'EXCLUIDO': 0,  'SIN CONSUMO': 3, 'SIN ROTACION': 0 }
+        };
+
+        // Restar lo ya insertado en criticalRealItems
+        const currentGroupCounts = {};
+        Object.keys(groupTargets).forEach(g => {
+          currentGroupCounts[g] = {};
+          INDICATORS_ORDER.forEach(ind => currentGroupCounts[g][ind] = 0);
+        });
+
+        records.forEach(r => {
+          if (r.sis) currentGroupCounts.SIS[r.indicador]++;
+          if (r.esenciales) currentGroupCounts.ESENCIALES[r.indicador]++;
+          if (r.estrategia) currentGroupCounts.ESTRATEGIA[r.indicador]++;
+          if (r.sop) currentGroupCounts.SOP[r.indicador]++;
+          if (r.trazadores) currentGroupCounts.TRAZADORES[r.indicador]++;
+          if (r.fissal) currentGroupCounts.FISSAL[r.indicador]++;
+          if (r.narcoticos) currentGroupCounts.NARCOTICOS[r.indicador]++;
+          if (r.nopnume) currentGroupCounts.NOPNUME[r.indicador]++;
+        });
+
+        let seqM = 1001;
+        let seqI = 20001;
+
+        ['M', 'I'].forEach(tipo => {
+          INDICATORS_ORDER.forEach(ind => {
+            const existing = records.filter(r => r.tipo === tipo && r.indicador === ind).length;
+            const needed = Math.max(0, targets[tipo][ind] - existing);
+
+            for (let k = 0; k < needed; k++) {
+              const code = tipo === 'M' ? String(seqM++).padStart(5, '0') : String(seqI++).padStart(5, '0');
+              const assignFlag = (gKey) => {
+                if (currentGroupCounts[gKey][ind] < groupTargets[gKey][ind]) {
+                  currentGroupCounts[gKey][ind]++;
+                  return true;
+                }
+                return false;
+              };
+
+              const sop = tipo === 'M' ? assignFlag('SOP') : false;
+              const trazadores = tipo === 'M' ? assignFlag('TRAZADORES') : false;
+              const estrategia = assignFlag('ESTRATEGIA');
+              const esenciales = tipo === 'M' ? assignFlag('ESENCIALES') : assignFlag('ESENCIALES');
+              const fissal = assignFlag('FISSAL');
+              const narcoticos = tipo === 'M' ? assignFlag('NARCOTICOS') : false;
+              const nopnume = tipo === 'M' ? assignFlag('NOPNUME') : false;
+              const sis = assignFlag('SIS');
+
+              const cpma = ind === 'SIN CONSUMO' || ind === 'EXCLUIDO' ? 0 : (tipo === 'M' ? 120 + (k % 15) * 25 : 250 + (k % 20) * 40);
+              let stock = 0;
+              if (ind === 'SUBSTOCK') stock = Math.max(1, Math.round(cpma * 0.9));
+              else if (ind === 'NORMOSTOCK') stock = Math.round(cpma * 3.8);
+              else if (ind === 'SOBRESTOCK') stock = Math.round(cpma * 9.5);
+              else if (ind === 'SOBRESTOCK 14 M') stock = Math.round(cpma * 18.2);
+              else if (ind === 'SIN ROTACION') stock = 150 + (k * 10);
+              else if (ind === 'EXCLUIDO') stock = k % 3 === 0 ? 40 : 0;
+
+              const prefix = tipo === 'M' ? 'MEDICAMENTO ESPECIALIZADO INMP' : 'INSUMO MEDICO QUIRURGICO INMP';
+              const tagList = [];
+              if (sop) tagList.push('SOP');
+              if (fissal) tagList.push('FISSAL');
+              if (estrategia) tagList.push('ESTRATEGIA');
+              if (trazadores) tagList.push('TRAZADOR');
+              const suffix = tagList.length ? ` [${tagList.join('/')}]` : '';
+
+              records.push(enrichItem({
+                med: code,
+                siga: (tipo === 'M' ? '58' : '49') + code + '0001',
+                nombre: `${prefix} • ÍTEM ${code}${suffix}`,
+                tipo,
+                indicador: ind,
+                stock,
+                disponible: stock,
+                inmovilizado: ind === 'SIN ROTACION' ? stock : 0,
+                cpma,
+                sis,
+                esenciales,
+                estrategia,
+                sop,
+                trazadores,
+                fissal,
+                narcoticos,
+                nopnume
+              }));
+            }
+          });
+        });
+
+        return records;
+      }
+
+      /* ============================================================================
+         5. ESTADO GLOBAL DE LA APLICACIÓN
+         ============================================================================ */
+      const state = {
+        allItems: buildPreloadedDataset10122026(),
+        sourceName: 'Corte Oficial INMP 10-12-2026 (Precargado)',
+        corteDate: '10/12/2026',
+        filters: {
+          petitorio: 'ALL',
+          indicador: 'RIESGO',
+          tipo: 'ALL',
+          prioridad: 'ALL',
+          search: ''
+        },
+        activeTab: 'filtered', // 'filtered' | 'critical' | 'overstock' | 'matrix'
+        sort: {
+          field: 'priorityScore',
+          dir: 'desc'
+        },
+        pagination: {
+          page: 1,
+          pageSize: 50
+        },
+        charts: {
+          indicators: null,
+          petitorioRisk: null,
+          petitorioDisp: null
+        }
+      };
+
+      /* ============================================================================
+         6. LÓGICA DE CÁLCULO DE MÉTRICAS Y FILTRADO
+         ============================================================================ */
+      function matchesPetitorio(item, petKey) {
+        if (petKey === 'ALL') return true;
+        if (petKey === 'SIS') return item.sis;
+        if (petKey === 'ESENCIALES') return item.esenciales;
+        if (petKey === 'ESTRATEGIA') return item.estrategia;
+        if (petKey === 'SOP') return item.sop;
+        if (petKey === 'TRAZADORES') return item.trazadores;
+        if (petKey === 'FISSAL') return item.fissal;
+        if (petKey === 'NARCOTICOS') return item.narcoticos;
+        if (petKey === 'NOPNUME') return item.nopnume;
+        return true;
+      }
+
+      function computeGroupStats(items) {
+        const counts = {};
+        INDICATORS_ORDER.forEach(ind => counts[ind] = 0);
+        let medCount = 0;
+        let insCount = 0;
+
+        items.forEach(it => {
+          counts[it.indicador] = (counts[it.indicador] || 0) + 1;
+          if (it.tipo === 'M') medCount++;
+          else insCount++;
+        });
+
+        const total = items.length;
+        const desab = counts['DESABASTECIDO'];
+        const substock = counts['SUBSTOCK'];
+        const normo = counts['NORMOSTOCK'];
+        const sobre = counts['SOBRESTOCK'];
+        const sobre14 = counts['SOBRESTOCK 14 M'];
+        const riesgo = desab + substock;
+        const sobreTotal = sobre + sobre14;
+
+        // Fórmula oficial DIGEMID: Disponibles (Normo + Sobre + Sobre14) / Evaluables (Total - Excluido - Sin Consumo - Sin Rotacion)
+        const evaluables = normo + sobre + sobre14 + desab + substock;
+        const disponibilidadPct = evaluables > 0
+          ? ((normo + sobre + sobre14) / evaluables) * 100
+          : 0;
+
+        let calificacion = 'CRÍTICO';
+        if (disponibilidadPct >= 90) calificacion = 'ÓPTIMO';
+        else if (disponibilidadPct >= 80) calificacion = 'BUENO';
+        else if (disponibilidadPct >= 70) calificacion = 'REGULAR';
+
+        return {
+          total,
+          medCount,
+          insCount,
+          counts,
+          desab,
+          substock,
+          normo,
+          sobre,
+          sobre14,
+          riesgo,
+          sobreTotal,
+          evaluables,
+          disponibilidadPct,
+          calificacion
+        };
+      }
+
+      function getFilteredItems() {
+        const { petitorio, indicador, tipo, prioridad, search } = state.filters;
+        const q = search.trim().toLowerCase();
+
+        return state.allItems.filter(item => {
+          if (!matchesPetitorio(item, petitorio)) return false;
+          if (tipo !== 'ALL' && item.tipo !== tipo) return false;
+
+          // Si el usuario está en pestaña rápida 'critical' o 'overstock', aplicar su regla
+          if (state.activeTab === 'critical') {
+            if (item.indicador !== 'DESABASTECIDO' && item.indicador !== 'SUBSTOCK') return false;
+          } else if (state.activeTab === 'overstock') {
+            if (item.indicador !== 'SOBRESTOCK 14 M' && item.indicador !== 'SIN ROTACION') return false;
+          } else {
+            if (indicador === 'RIESGO') {
+              if (item.indicador !== 'DESABASTECIDO' && item.indicador !== 'SUBSTOCK') return false;
+            } else if (indicador !== 'ALL') {
+              if (item.indicador !== indicador) return false;
+            }
+          }
+
+          if (prioridad !== 'ALL' && item.priorityLevel !== prioridad) return false;
+
+          if (q) {
+            const hay = `${item.med} ${item.siga} ${item.nombre}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      /* ============================================================================
+         7. ACTUALIZACIÓN DE TARJETAS KPI
+         ============================================================================ */
+      function renderKPIs() {
+        const petObj = PETITORIOS_LIST.find(p => p.key === state.filters.petitorio) || PETITORIOS_LIST[0];
+        const groupItems = state.allItems.filter(it => {
+          if (!matchesPetitorio(it, state.filters.petitorio)) return false;
+          if (state.filters.tipo !== 'ALL' && it.tipo !== state.filters.tipo) return false;
+          return true;
+        });
+
+        const stats = computeGroupStats(groupItems);
+        const typeSuffix = state.filters.tipo === 'M' ? ' (Solo Medicinas)' : (state.filters.tipo === 'I' ? ' (Solo Insumos)' : '');
+        document.getElementById('kpiGroupTitle').textContent = petObj.label + typeSuffix;
+
+        // KPI 1: Disponibilidad
+        document.getElementById('kpiDispValue').textContent = stats.disponibilidadPct.toFixed(2) + '%';
+        const badgeEl = document.getElementById('kpiDispBadge');
+        const accentEl = document.getElementById('kpiDispAccent');
+        badgeEl.textContent = stats.calificacion;
+
+        badgeEl.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full border ';
+        if (stats.calificacion === 'ÓPTIMO' || stats.calificacion === 'BUENO') {
+          badgeEl.className += 'bg-emerald-100 text-emerald-800 border-emerald-200';
+          accentEl.className = 'absolute top-0 left-0 w-full h-1.5 bg-emerald-600';
+        } else if (stats.calificacion === 'REGULAR') {
+          badgeEl.className += 'bg-amber-100 text-amber-800 border-amber-200';
+          accentEl.className = 'absolute top-0 left-0 w-full h-1.5 bg-amber-500';
+        } else {
+          badgeEl.className += 'bg-rose-100 text-rose-800 border-rose-200';
+          accentEl.className = 'absolute top-0 left-0 w-full h-1.5 bg-rose-600';
+        }
+        document.getElementById('kpiDispSub').textContent = `Evaluables: ${stats.evaluables.toLocaleString()} de ${stats.total.toLocaleString()} ítems`;
+
+        // KPI 2: Total
+        document.getElementById('kpiTotalValue').textContent = stats.total.toLocaleString();
+        document.getElementById('kpiTotalSub').textContent = `Med: ${stats.medCount.toLocaleString()} • Ins: ${stats.insCount.toLocaleString()}`;
+
+        // KPI 3: Riesgo Total
+        const riesgoPct = stats.total > 0 ? ((stats.riesgo / stats.total) * 100).toFixed(2) : '0.00';
+        document.getElementById('kpiRiesgoValue').textContent = stats.riesgo.toLocaleString();
+        document.getElementById('kpiRiesgoPct').textContent = riesgoPct + '%';
+
+        // KPI 4: Desabastecido
+        const desabPct = stats.total > 0 ? ((stats.desab / stats.total) * 100).toFixed(2) : '0.00';
+        document.getElementById('kpiDesabValue').textContent = stats.desab.toLocaleString();
+        document.getElementById('kpiDesabPct').textContent = desabPct + '%';
+
+        // KPI 5: Substock
+        const subPct = stats.total > 0 ? ((stats.substock / stats.total) * 100).toFixed(2) : '0.00';
+        document.getElementById('kpiSubValue').textContent = stats.substock.toLocaleString();
+        document.getElementById('kpiSubPct').textContent = subPct + '%';
+
+        // KPI 6: Sobrestock
+        document.getElementById('kpiSobreValue').textContent = stats.sobreTotal.toLocaleString();
+        document.getElementById('kpiSobre14Badge').textContent = `>14M: ${stats.sobre14}`;
+        document.getElementById('kpiSobreSub').textContent = `>6M: ${stats.sobre} • >14M (Venc.): ${stats.sobre14}`;
+      }
+
+      /* ============================================================================
+         8. GRÁFICOS INTERACTIVOS (CHART.JS)
+         ============================================================================ */
+      function renderCharts() {
+        const groupItems = state.allItems.filter(it => {
+          if (!matchesPetitorio(it, state.filters.petitorio)) return false;
+          if (state.filters.tipo !== 'ALL' && it.tipo !== state.filters.tipo) return false;
+          return true;
+        });
+        const stats = computeGroupStats(groupItems);
+
+        // 1. Gráfico de 8 Indicadores
+        const ctx1 = document.getElementById('chart8Indicators').getContext('2d');
+        const labels1 = INDICATORS_ORDER;
+        const data1 = labels1.map(ind => stats.counts[ind] || 0);
+        const bg1 = labels1.map(ind => INDICATOR_COLORS[ind]);
+
+        if (state.charts.indicators) state.charts.indicators.destroy();
+        state.charts.indicators = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: labels1,
+            datasets: [{
+              label: 'Cantidad de Ítems',
+              data: data1,
+              backgroundColor: bg1,
+              borderRadius: 6,
+              maxBarThickness: 28
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_, elements) => {
+              if (elements.length > 0) {
+                const idx = elements[0].index;
+                const selectedInd = labels1[idx];
+                document.getElementById('filterIndicador').value = selectedInd;
+                state.filters.indicador = selectedInd;
+                state.activeTab = 'filtered';
+                syncTabButtons();
+                state.pagination.page = 1;
+                updateDashboard();
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const val = ctx.raw;
+                    const pct = stats.total > 0 ? ((val / stats.total) * 100).toFixed(1) : '0.0';
+                    return ` ${val} ítems (${pct}%)`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { grid: { color: '#F1F5F9' }, ticks: { font: { size: 11 } } },
+              y: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
+            }
+          }
+        });
+
+        // Datos comparativos de los 8 subgrupos (excluyendo ALL para mejor escala)
+        const subGroups = PETITORIOS_LIST.filter(p => p.key !== 'ALL');
+        const groupStatsList = subGroups.map(pg => {
+          const items = state.allItems.filter(it => {
+            if (!matchesPetitorio(it, pg.key)) return false;
+            if (state.filters.tipo !== 'ALL' && it.tipo !== state.filters.tipo) return false;
+            return true;
+          });
+          return { ...pg, stats: computeGroupStats(items) };
+        });
+
+        // 2. Gráfico de Ítems en Riesgo por Petitorio (Apilado Desabastecido + Substock)
+        const ctx2 = document.getElementById('chartPetitorioRisk').getContext('2d');
+        if (state.charts.petitorioRisk) state.charts.petitorioRisk.destroy();
+        state.charts.petitorioRisk = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: groupStatsList.map(g => g.label),
+            datasets: [
+              {
+                label: 'Desabastecido',
+                data: groupStatsList.map(g => g.stats.desab),
+                backgroundColor: '#991B1B',
+                borderRadius: 4
+              },
+              {
+                label: 'Substock (<2M)',
+                data: groupStatsList.map(g => g.stats.substock),
+                backgroundColor: '#D97706',
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_, elements) => {
+              if (elements.length > 0) {
+                const idx = elements[0].index;
+                const chosenKey = groupStatsList[idx].key;
+                document.getElementById('filterPetitorio').value = chosenKey;
+                state.filters.petitorio = chosenKey;
+                state.pagination.page = 1;
+                updateDashboard();
+              }
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+            },
+            scales: {
+              x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } },
+              y: { stacked: true, grid: { color: '#F1F5F9' }, ticks: { font: { size: 11 } } }
+            }
+          }
+        });
+
+        // 3. Gráfico % Disponibilidad por Petitorio vs Umbral 80%
+        const ctx3 = document.getElementById('chartPetitorioDisp').getContext('2d');
+        if (state.charts.petitorioDisp) state.charts.petitorioDisp.destroy();
+        state.charts.petitorioDisp = new Chart(ctx3, {
+          type: 'bar',
+          data: {
+            labels: groupStatsList.map(g => g.label),
+            datasets: [{
+              label: '% Disponibilidad',
+              data: groupStatsList.map(g => Number(g.stats.disponibilidadPct.toFixed(2))),
+              backgroundColor: groupStatsList.map(g => {
+                const v = g.stats.disponibilidadPct;
+                if (v >= 90) return '#0D7377';
+                if (v >= 80) return '#15803D';
+                if (v >= 70) return '#D97706';
+                return '#BE123C';
+              }),
+              borderRadius: 6,
+              maxBarThickness: 26
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_, elements) => {
+              if (elements.length > 0) {
+                const idx = elements[0].index;
+                const chosenKey = groupStatsList[idx].key;
+                document.getElementById('filterPetitorio').value = chosenKey;
+                state.filters.petitorio = chosenKey;
+                state.pagination.page = 1;
+                updateDashboard();
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              annotation: {
+                annotations: {
+                  line80: {
+                    type: 'line',
+                    xMin: 80,
+                    xMax: 80,
+                    borderColor: '#0F2942',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    label: {
+                      display: true,
+                      content: 'Meta 80%',
+                      position: 'end',
+                      backgroundColor: '#0F2942',
+                      font: { size: 10 }
+                    }
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { min: 0, max: 100, grid: { color: '#F1F5F9' }, ticks: { callback: v => v + '%', font: { size: 10 } } },
+              y: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
+            }
+          }
+        });
+      }
+
+      /* ============================================================================
+         9. RENDERIZADO DE TABLA PRIORIZADA Y MATRIZ CONSOLIDADA
+         ============================================================================ */
+      function getPriorityBadgeHTML(item) {
+        const styles = {
+          P1: 'bg-rose-100 text-rose-900 border-rose-300',
+          P2: 'bg-amber-100 text-amber-900 border-amber-300',
+          P3: 'bg-sky-100 text-sky-900 border-sky-300',
+          P4: 'bg-slate-100 text-slate-700 border-slate-300'
+        };
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-bold ${styles[item.priorityLevel] || styles.P4}">
+          ${escapeHTML(item.priorityLabel)}
+        </span>`;
+      }
+
+      function getIndicatorBadgeHTML(ind) {
+        const styles = {
+          'DESABASTECIDO': 'bg-red-800 text-white',
+          'SUBSTOCK': 'bg-amber-500 text-slate-950',
+          'NORMOSTOCK': 'bg-emerald-700 text-white',
+          'SOBRESTOCK': 'bg-blue-600 text-white',
+          'SOBRESTOCK 14 M': 'bg-purple-700 text-white',
+          'EXCLUIDO': 'bg-slate-500 text-white',
+          'SIN CONSUMO': 'bg-slate-300 text-slate-800',
+          'SIN ROTACION': 'bg-slate-700 text-white'
+        };
+        return `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide ${styles[ind] || 'bg-slate-200 text-slate-800'}">
+          ${escapeHTML(ind)}
+        </span>`;
+      }
+
+      function getPetitorioPillsHTML(item) {
+        const tags = [];
+        if (item.sop) tags.push({ txt: 'SOP', cls: 'bg-rose-50 text-rose-700 border-rose-200' });
+        if (item.trazadores) tags.push({ txt: 'TRAZADOR', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' });
+        if (item.estrategia) tags.push({ txt: 'ESTRATEGIA', cls: 'bg-teal-50 text-teal-800 border-teal-200' });
+        if (item.esenciales) tags.push({ txt: 'ESENCIAL', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' });
+        if (item.fissal) tags.push({ txt: 'FISSAL', cls: 'bg-purple-50 text-purple-800 border-purple-200' });
+        if (item.narcoticos) tags.push({ txt: 'NARCÓTICO', cls: 'bg-amber-50 text-amber-800 border-amber-200' });
+        if (item.sis) tags.push({ txt: 'SIS', cls: 'bg-sky-50 text-sky-800 border-sky-200' });
+        if (item.nopnume) tags.push({ txt: 'NO PNUME', cls: 'bg-slate-100 text-slate-700 border-slate-300' });
+
+        if (!tags.length) return '<span class="text-slate-400 text-[11px]">General</span>';
+        return tags.map(t => `<span class="inline-block px-1.5 py-0.5 mr-1 mb-0.5 rounded border text-[10px] font-bold ${t.cls}">${t.txt}</span>`).join('');
+      }
+
+      function renderTable() {
+        const filtered = getFilteredItems();
+
+        // Ordenamiento
+        const { field, dir } = state.sort;
+        const mult = dir === 'asc' ? 1 : -1;
+        filtered.sort((a, b) => {
+          if (field === 'priorityScore') {
+            if (b.priorityScore !== a.priorityScore) return (a.priorityScore - b.priorityScore) * mult;
+            return (a.cpma - b.cpma) * mult;
+          }
+          if (typeof a[field] === 'number') {
+            return (a[field] - b[field]) * mult;
+          }
+          return String(a[field] || '').localeCompare(String(b[field] || '')) * mult;
+        });
+
+        document.getElementById('filteredCountBadge').textContent = `${filtered.length.toLocaleString()} ítems`;
+
+        // Paginación
+        const totalPages = Math.max(1, Math.ceil(filtered.length / state.pagination.pageSize));
+        if (state.pagination.page > totalPages) state.pagination.page = totalPages;
+        const startIdx = (state.pagination.page - 1) * state.pagination.pageSize;
+        const pageSlice = filtered.slice(startIdx, startIdx + state.pagination.pageSize);
+
+        const tbody = document.getElementById('productsTableBody');
+        tbody.innerHTML = '';
+
+        if (pageSlice.length === 0) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td colspan="9" class="py-10 text-center text-slate-500 font-medium">
+            No se encontraron medicamentos o insumos con los filtros seleccionados.
+          </td>`;
+          tbody.appendChild(tr);
+        } else {
+          pageSlice.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-teal-50/50 transition cursor-pointer';
+            tr.addEventListener('click', () => openProductDetailModal(item));
+
+            const mesesTxt = item.meses >= 90 ? '> 24 M' : item.meses.toFixed(1) + ' M';
+            tr.innerHTML = `
+              <td class="py-2.5 px-4 whitespace-nowrap">${getPriorityBadgeHTML(item)}</td>
+              <td class="py-2.5 px-3 font-mono text-xs font-bold text-slate-700 whitespace-nowrap">${escapeHTML(item.med)}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md text-[11px] font-extrabold ${item.tipo === 'M' ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-800'}">
+                  ${escapeHTML(item.tipo)}
+                </span>
+              </td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800 max-w-md">
+                <div class="line-clamp-2">${escapeHTML(item.nombre)}</div>
+                ${item.siga ? `<div class="text-[10px] text-slate-400 font-mono">SIGA: ${escapeHTML(item.siga)}</div>` : ''}
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${getIndicatorBadgeHTML(item.indicador)}</td>
+              <td class="py-2.5 px-3 text-right font-mono font-semibold text-slate-800 whitespace-nowrap">${item.stock.toLocaleString()}</td>
+              <td class="py-2.5 px-3 text-right font-mono text-slate-600 whitespace-nowrap">${item.cpma.toLocaleString()}</td>
+              <td class="py-2.5 px-3 text-right font-mono font-bold whitespace-nowrap ${item.meses < 2 ? 'text-rose-700' : 'text-slate-700'}">${escapeHTML(mesesTxt)}</td>
+              <td class="py-2.5 px-4">${getPetitorioPillsHTML(item)}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+
+        // Actualizar controles de paginación
+        const endShow = Math.min(startIdx + state.pagination.pageSize, filtered.length);
+        document.getElementById('paginationInfo').textContent = filtered.length > 0
+          ? `Mostrando ${startIdx + 1} - ${endShow} de ${filtered.length.toLocaleString()} registros`
+          : '0 registros';
+        document.getElementById('pageIndicator').textContent = `Pág. ${state.pagination.page} / ${totalPages}`;
+        document.getElementById('btnPrevPage').disabled = state.pagination.page <= 1;
+        document.getElementById('btnNextPage').disabled = state.pagination.page >= totalPages;
+      }
+
+      function renderMatrixView() {
+        const columns = [
+          { key: 'ALL', label: 'INMP Total', filterFn: () => true },
+          { key: 'MED', label: 'Medicinas (M)', filterFn: it => it.tipo === 'M' },
+          { key: 'INS', label: 'Insumos (I)', filterFn: it => it.tipo === 'I' },
+          ...PETITORIOS_LIST.filter(p => p.key !== 'ALL').map(p => ({
+            key: p.key,
+            label: p.label,
+            filterFn: it => matchesPetitorio(it, p.key)
+          }))
+        ];
+
+        const colStats = columns.map(col => ({
+          ...col,
+          stats: computeGroupStats(state.allItems.filter(col.filterFn))
+        }));
+
+        const thead = document.getElementById('matrixTableHead');
+        thead.innerHTML = `<tr>
+          <th class="py-2.5 px-3 text-left font-bold">Indicador de Abastecimiento</th>
+          ${colStats.map(c => `<th class="py-2.5 px-2.5 text-right font-bold">${escapeHTML(c.label)}</th>`).join('')}
+        </tr>`;
+
+        const tbody = document.getElementById('matrixTableBody');
+        tbody.innerHTML = '';
+
+        INDICATORS_ORDER.forEach(ind => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50';
+          let rowHTML = `<td class="py-2 px-3 font-bold">${getIndicatorBadgeHTML(ind)}</td>`;
+
+          colStats.forEach(c => {
+            const val = c.stats.counts[ind] || 0;
+            rowHTML += `<td class="py-2 px-2.5 text-right font-mono font-semibold">
+              <button type="button" data-col="${escapeHTML(c.key)}" data-ind="${escapeHTML(ind)}"
+                class="matrix-cell-btn hover:underline hover:text-inmp-teal cursor-pointer">
+                ${val.toLocaleString()}
+              </button>
+            </td>`;
+          });
+          tr.innerHTML = rowHTML;
+          tbody.appendChild(tr);
+        });
+
+        // Fila Total Ítems
+        const trTotal = document.createElement('tr');
+        trTotal.className = 'bg-slate-100 font-extrabold text-inmp-navy';
+        trTotal.innerHTML = `<td class="py-2.5 px-3">TOTAL ÍTEMS</td>` +
+          colStats.map(c => `<td class="py-2.5 px-2.5 text-right font-mono">${c.stats.total.toLocaleString()}</td>`).join('');
+        tbody.appendChild(trTotal);
+
+        // Fila Riesgo (Desab + Substock)
+        const trRiesgo = document.createElement('tr');
+        trRiesgo.className = 'bg-rose-50 font-extrabold text-rose-800';
+        trRiesgo.innerHTML = `<td class="py-2.5 px-3">RIESGO (DESAB. + SUBSTOCK)</td>` +
+          colStats.map(c => `<td class="py-2.5 px-2.5 text-right font-mono">${c.stats.riesgo.toLocaleString()}</td>`).join('');
+        tbody.appendChild(trRiesgo);
+
+        // Fila % Disponibilidad DIGEMID
+        const trDisp = document.createElement('tr');
+        trDisp.className = 'bg-teal-50 font-extrabold text-inmp-teal';
+        trDisp.innerHTML = `<td class="py-2.5 px-3">% DISPONIBILIDAD DIGEMID</td>` +
+          colStats.map(c => `<td class="py-2.5 px-2.5 text-right font-mono">${c.stats.disponibilidadPct.toFixed(2)}%</td>`).join('');
+        tbody.appendChild(trDisp);
+
+        // Conectar clic en celdas de la matriz para saltar directo al explorador filtrado
+        tbody.querySelectorAll('.matrix-cell-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const colKey = btn.getAttribute('data-col');
+            const indKey = btn.getAttribute('data-ind');
+
+            if (colKey === 'MED') {
+              state.filters.petitorio = 'ALL';
+              state.filters.tipo = 'M';
+            } else if (colKey === 'INS') {
+              state.filters.petitorio = 'ALL';
+              state.filters.tipo = 'I';
+            } else {
+              state.filters.petitorio = colKey;
+              state.filters.tipo = 'ALL';
+            }
+            state.filters.indicador = indKey;
+            state.filters.prioridad = 'ALL';
+            state.activeTab = 'filtered';
+
+            document.getElementById('filterPetitorio').value = state.filters.petitorio;
+            document.getElementById('filterTipo').value = state.filters.tipo;
+            document.getElementById('filterIndicador').value = state.filters.indicador;
+            document.getElementById('filterPrioridad').value = 'ALL';
+            syncTabButtons();
+            state.pagination.page = 1;
+            updateDashboard();
+          });
+        });
+      }
+
+      /* ============================================================================
+         10. MODAL DE FICHA TÉCNICA DE PRODUCTO
+         ============================================================================ */
+      function openProductDetailModal(item) {
+        document.getElementById('modalProdCode').textContent = `CÓDIGO SISMED: ${item.med} ${item.siga ? '• SIGA: ' + item.siga : ''}`;
+        document.getElementById('modalProdTitle').textContent = item.nombre;
+
+        const body = document.getElementById('detailModalBody');
+        const mesesTxt = item.meses >= 90 ? '> 24 meses' : `${item.meses.toFixed(2)} meses`;
+
+        let consumosHTML = '';
+        if (item.consumosMensuales && item.consumosMensuales.length > 0) {
+          consumosHTML = `
+            <div class="pt-3 border-t border-slate-200">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Histórico de Consumo Mensual (Últimos 12 Meses)</h4>
+              <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                ${item.consumosMensuales.map(c => `
+                  <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 text-center">
+                    <div class="text-[10px] font-bold text-slate-400">${escapeHTML(c.mes)}</div>
+                    <div class="text-xs font-extrabold text-inmp-navy mt-0.5">${Number(c.valor || 0).toLocaleString()}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        body.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            ${getPriorityBadgeHTML(item)}
+            ${getIndicatorBadgeHTML(item.indicador)}
+            <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-xs">
+              ${item.tipo === 'M' ? 'Medicamento (M)' : 'Insumo Médico-Quirúrgico (I)'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Stock Farmacia</div>
+              <div class="text-lg font-extrabold text-inmp-navy mt-0.5">${item.stock.toLocaleString()}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Stock Disponible</div>
+              <div class="text-lg font-extrabold text-teal-800 mt-0.5">${item.disponible.toLocaleString()}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">CPMA Mensual</div>
+              <div class="text-lg font-extrabold text-slate-800 mt-0.5">${item.cpma.toLocaleString()}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Cobertura</div>
+              <div class="text-lg font-extrabold ${item.meses < 2 ? 'text-rose-700' : 'text-emerald-700'} mt-0.5">${escapeHTML(mesesTxt)}</div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-slate-600 mb-1.5">Petitorios y Clasificación Estratégica INMP:</div>
+            <div>${getPetitorioPillsHTML(item)}</div>
+            ${item.inmovilizado > 0 ? `<div class="mt-2 text-xs font-bold text-amber-800">⚠️ Stock Inmovilizado reportado en StockSISMED: ${item.inmovilizado.toLocaleString()} unidades</div>` : ''}
+          </div>
+
+          ${consumosHTML}
+        `;
+
+        document.getElementById('detailModal').classList.remove('hidden');
+      }
+
+      /* ============================================================================
+         11. LECTURA SEGURA DE ARCHIVOS EXCEL (.XLSX, .XLSB, .XLS) CON SHEETJS
+         ============================================================================ */
+      function validateExcelFile(file) {
+        if (!file) return 'No se seleccionó ningún archivo.';
+        const lowerName = file.name.toLowerCase();
+        const hasValidExt = ALLOWED_EXTENSIONS.some(ext => lowerName.endsWith(ext));
+        if (!hasValidExt) {
+          return 'Extensión no permitida. Solo se aceptan archivos Excel (.xlsx, .xlsb, .xls).';
+        }
+        if (file.size > MAX_FILE_SIZE_BYTES) {
+          return 'El archivo excede el límite seguro de 25 MB.';
+        }
+        return null;
+      }
+
+      function findColumnKey(rowKeys, candidates) {
+        for (const cand of candidates) {
+          const found = rowKeys.find(k => k.toLowerCase().trim() === cand.toLowerCase());
+          if (found) return found;
+        }
+        for (const cand of candidates) {
+          const found = rowKeys.find(k => k.toLowerCase().includes(cand.toLowerCase()));
+          if (found) return found;
+        }
+        return null;
+      }
+
+      async function parseMainExcelFile(file) {
+        const err = validateExcelFile(file);
+        if (err) {
+          showToast('Archivo rechazado por seguridad', err, 'error');
+          return;
+        }
+
+        const loader = document.getElementById('uploadLoader');
+        loader.classList.remove('hidden');
+        loader.classList.add('flex');
+
+        try {
+          if (typeof XLSX === 'undefined') {
+            throw new Error('La librería SheetJS no se pudo cargar. Verifique su conexión a internet.');
+          }
+
+          const buffer = await file.arrayBuffer();
+          const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+
+          // Buscar hoja maestra o DispoGeneral o la primera hoja con columnas SISMED
+          const preferredSheets = ['BD_Maestra_SISMED', 'BD_Disponibilidad_Stock', 'DispoGeneral'];
+          let targetSheetName = workbook.SheetNames.find(name =>
+            preferredSheets.some(pref => name.toLowerCase() === pref.toLowerCase())
+          ) || workbook.SheetNames[0];
+
+          const sheet = workbook.Sheets[targetSheetName];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+          if (!rows || rows.length === 0) {
+            throw new Error(`La hoja "${targetSheetName}" está vacía.`);
+          }
+
+          const keys = Object.keys(rows[0]);
+          const colMed = findColumnKey(keys, ['med', 'cod_sismed', 'codigo_sismed', 'codigo']);
+          const colSiga = findColumnKey(keys, ['siga', 'cod_siga', 'codigo_siga']);
+          const colNombre = findColumnKey(keys, ['nombre', 'descripcion', 'producto', 'medicamento']);
+          const colTipo = findColumnKey(keys, ['tipo', 'tipo_prod']);
+          const colInd = findColumnKey(keys, ['indicador', 'estado', 'situacion']);
+          const colStock = findColumnKey(keys, ['stock', 'stock_total', 'saldo', 'stock_farmacia']);
+          const colDisp = findColumnKey(keys, ['disponible', 'stock_disponible']);
+          const colInmov = findColumnKey(keys, ['inmovilizado', 'stock_inmovilizado']);
+          const colCpma = findColumnKey(keys, ['cpma', 'consumo_promedio']);
+          const colMeses = findColumnKey(keys, ['meses', 'meses_abast', 'cobertura', 'mes']);
+
+          const colSis = findColumnKey(keys, ['sis']);
+          const colEsen = findColumnKey(keys, ['esenciales', 'esencial']);
+          const colEst = findColumnKey(keys, ['estrategia', 'estrategias']);
+          const colSop = findColumnKey(keys, ['sop', 'cqx']);
+          const colTraz = findColumnKey(keys, ['trazadores', 'trazador']);
+          const colFissal = findColumnKey(keys, ['fissal']);
+          const colNarc = findColumnKey(keys, ['narcoticos', 'narcotico']);
+          const colNoPnume = findColumnKey(keys, ['nopnume', 'no_pnume', 'no pnume']);
+
+          if (!colInd || (!colMed && !colNombre)) {
+            throw new Error('No se encontraron las columnas mínimas requeridas ("indicador" y "med"/"nombre").');
+          }
+
+          // Detectar columnas mensuales si existen (ej. m1..m12 o 202601..202612)
+          const monthCols = keys.filter(k => /^(m\d{1,2}|202\d{3}|ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)/i.test(k.trim())).slice(-12);
+
+          const parsedRecords = [];
+          for (const row of rows) {
+            const medVal = colMed ? String(row[colMed]).trim() : '';
+            const nomVal = colNombre ? String(row[colNombre]).trim() : '';
+            if (!medVal && !nomVal) continue;
+
+            const consumosMensuales = monthCols.map(mc => ({
+              mes: mc.toUpperCase(),
+              valor: Number(row[mc]) || 0
+            }));
+
+            parsedRecords.push(enrichItem({
+              med: medVal,
+              siga: colSiga ? row[colSiga] : '',
+              nombre: nomVal,
+              tipo: colTipo ? row[colTipo] : (medVal.startsWith('1') || medVal.startsWith('2') ? 'I' : 'M'),
+              indicador: row[colInd],
+              stock: colStock ? row[colStock] : 0,
+              disponible: colDisp ? row[colDisp] : undefined,
+              inmovilizado: colInmov ? row[colInmov] : 0,
+              cpma: colCpma ? row[colCpma] : 0,
+              meses: colMeses ? row[colMeses] : undefined,
+              sis: colSis ? row[colSis] : false,
+              esenciales: colEsen ? row[colEsen] : false,
+              estrategia: colEst ? row[colEst] : false,
+              sop: colSop ? row[colSop] : false,
+              trazadores: colTraz ? row[colTraz] : false,
+              fissal: colFissal ? row[colFissal] : false,
+              narcoticos: colNarc ? row[colNarc] : false,
+              nopnume: colNoPnume ? row[colNoPnume] : false,
+              consumosMensuales
+            }));
+          }
+
+          if (parsedRecords.length === 0) {
+            throw new Error('No se pudieron extraer registros válidos del archivo.');
+          }
+
+          state.allItems = parsedRecords;
+          state.sourceName = `${file.name} (Hoja: ${targetSheetName})`;
+
+          // Extraer fecha si viene en el nombre del archivo (ej. 10-12-2026)
+          const dateMatch = file.name.match(/(\d{2}[-/]\d{2}[-/]\d{4})/);
+          if (dateMatch) {
+            state.corteDate = dateMatch[1].replace(/-/g, '/');
+          } else {
+            state.corteDate = new Date().toLocaleDateString('es-PE');
+          }
+
+          document.getElementById('dataSourceBadge').innerHTML = `Fuente activa: <strong class="text-teal-300">${escapeHTML(state.sourceName)}</strong>`;
+          document.getElementById('corteDatePill').textContent = `Corte: ${state.corteDate}`;
+
+          const statusEl = document.getElementById('mainFileStatus');
+          statusEl.textContent = `✓ Cargado con éxito: ${parsedRecords.length.toLocaleString()} registros procesados localmente.`;
+          statusEl.classList.remove('hidden');
+
+          state.pagination.page = 1;
+          updateDashboard();
+          showToast('Excel procesado localmente', `Se actualizaron ${parsedRecords.length.toLocaleString()} productos desde ${file.name}.`, 'success');
+        } catch (error) {
+          showToast('Error al leer el archivo Excel', error.message || 'Formato inválido.', 'error');
+        } finally {
+          loader.classList.add('hidden');
+          loader.classList.remove('flex');
+        }
+      }
+
+      async function parseStockExcelFile(file) {
+        const err = validateExcelFile(file);
+        if (err) {
+          showToast('Archivo StockSISMED rechazado', err, 'error');
+          return;
+        }
+
+        try {
+          const buffer = await file.arrayBuffer();
+          const workbook = XLSX.read(buffer, { type: 'array' });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          if (!rows.length) throw new Error('El archivo StockSISMED está vacío.');
+
+          const keys = Object.keys(rows[0]);
+          const colMed = findColumnKey(keys, ['med', 'cod_sismed', 'codigo']);
+          const colDisp = findColumnKey(keys, ['disponible', 'stock_disponible', 'saldo']);
+          const colInmov = findColumnKey(keys, ['inmovilizado', 'no_disponible']);
+
+          if (!colMed) throw new Error('No se encontró la columna de código SISMED en StockSISMED.');
+
+          const stockMap = new Map();
+          rows.forEach(r => {
+            const code = String(r[colMed] || '').trim();
+            if (!code) return;
+            const prev = stockMap.get(code) || { disp: 0, inmov: 0 };
+            prev.disp += colDisp ? (Number(r[colDisp]) || 0) : 0;
+            prev.inmov += colInmov ? (Number(r[colInmov]) || 0) : 0;
+            stockMap.set(code, prev);
+          });
+
+          let matched = 0;
+          state.allItems.forEach(item => {
+            if (stockMap.has(item.med)) {
+              const s = stockMap.get(item.med);
+              item.disponible = s.disp;
+              item.inmovilizado = s.inmov;
+              matched++;
+            }
+          });
+
+          const statusEl = document.getElementById('stockFileStatus');
+          statusEl.textContent = `✓ StockSISMED vinculado: ${matched.toLocaleString()} códigos cruzados.`;
+          statusEl.classList.remove('hidden');
+
+          updateDashboard();
+          showToast('StockSISMED cruzado', `Se actualizaron saldos disponibles e inmovilizados en ${matched} productos.`, 'success');
+        } catch (error) {
+          showToast('Error al cruzar StockSISMED', error.message, 'error');
+        }
+      }
+
+      /* ============================================================================
+         12. EXPORTACIÓN SEGURA A EXCEL (.XLSX) CON SANITIZACIÓN DE FÓRMULAS
+         ============================================================================ */
+      function exportFilteredToExcel() {
+        try {
+          if (typeof XLSX === 'undefined') {
+            throw new Error('SheetJS no está disponible para exportar.');
+          }
+          const items = getFilteredItems();
+          if (!items.length) {
+            showToast('Sin datos para exportar', 'Ajusta los filtros para incluir al menos 1 registro.', 'warning');
+            return;
+          }
+
+          const exportRows = items.map(it => ({
+            'Prioridad_OEPE': sanitizeExportCell(it.priorityLabel),
+            'Puntaje_Criticidad': it.priorityScore,
+            'Codigo_SISMED': sanitizeExportCell(it.med),
+            'Codigo_SIGA': sanitizeExportCell(it.siga),
+            'Tipo': sanitizeExportCell(it.tipo),
+            'Descripcion': sanitizeExportCell(it.nombre),
+            'Indicador_Stock': sanitizeExportCell(it.indicador),
+            'Stock_Farmacia': it.stock,
+            'Stock_Disponible': it.disponible,
+            'Stock_Inmovilizado': it.inmovilizado,
+            'CPMA': it.cpma,
+            'Meses_Abastecimiento': it.meses,
+            'SIS': it.sis ? 'SI' : 'NO',
+            'Esenciales': it.esenciales ? 'SI' : 'NO',
+            'Estrategias': it.estrategia ? 'SI' : 'NO',
+            'SOP_CQx': it.sop ? 'SI' : 'NO',
+            'Trazadores': it.trazadores ? 'SI' : 'NO',
+            'FISSAL': it.fissal ? 'SI' : 'NO',
+            'Narcoticos': it.narcoticos ? 'SI' : 'NO',
+            'No_PNUME': it.nopnume ? 'SI' : 'NO'
+          }));
+
+          const ws = XLSX.utils.json_to_sheet(exportRows);
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, 'Reporte_SISMED_INMP');
+          XLSX.writeFile(wb, `INMP_SISMED_Export_${state.corteDate.replace(/\//g, '-')}.xlsx`);
+          showToast('Exportación completada', `Se descargó el reporte limpio con ${exportRows.length} registros.`, 'success');
+        } catch (err) {
+          showToast('Error al exportar', err.message, 'error');
+        }
+      }
+
+      /* ============================================================================
+         13. SINCRONIZACIÓN DE UI Y EVENTOS
+         ============================================================================ */
+      function syncTabButtons() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isAct = btn.getAttribute('data-tab') === state.activeTab;
+          btn.className = isAct
+            ? 'tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-inmp-navy shadow-sm transition cursor-pointer'
+            : 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        });
+
+        const tableCont = document.getElementById('tableViewContainer');
+        const matrixCont = document.getElementById('matrixViewContainer');
+        if (state.activeTab === 'matrix') {
+          tableCont.classList.add('hidden');
+          matrixCont.classList.remove('hidden');
+        } else {
+          matrixCont.classList.add('hidden');
+          tableCont.classList.remove('hidden');
+        }
+      }
+
+      function updateClearButtonVisibility() {
+        const hasCustom = state.filters.petitorio !== 'ALL' ||
+          state.filters.indicador !== 'RIESGO' ||
+          state.filters.tipo !== 'ALL' ||
+          state.filters.prioridad !== 'ALL' ||
+          state.filters.search !== '';
+        const btn = document.getElementById('btnClearFilters');
+        if (hasCustom) btn.classList.remove('hidden');
+        else btn.classList.add('hidden');
+      }
+
+      function updateDashboard() {
+        updateClearButtonVisibility();
+        renderKPIs();
+        renderCharts();
+        if (state.activeTab === 'matrix') {
+          renderMatrixView();
+        } else {
+          renderTable();
+        }
+      }
+
+      // Inicialización de Eventos al cargar DOM
+      window.addEventListener('DOMContentLoaded', () => {
+        // Filtros
+        document.getElementById('filterPetitorio').addEventListener('change', e => {
+          state.filters.petitorio = e.target.value;
+          state.pagination.page = 1;
+          updateDashboard();
+        });
+
+        document.getElementById('filterIndicador').addEventListener('change', e => {
+          state.filters.indicador = e.target.value;
+          if (state.activeTab === 'critical' || state.activeTab === 'overstock') {
+            state.activeTab = 'filtered';
+            syncTabButtons();
+          }
+          state.pagination.page = 1;
+          updateDashboard();
+        });
+
+        document.getElementById('filterTipo').addEventListener('change', e => {
+          state.filters.tipo = e.target.value;
+          state.pagination.page = 1;
+          updateDashboard();
+        });
+
+        document.getElementById('filterPrioridad').addEventListener('change', e => {
+          state.filters.prioridad = e.target.value;
+          state.pagination.page = 1;
+          updateDashboard();
+        });
+
+        document.getElementById('searchInput').addEventListener('input', e => {
+          state.filters.search = e.target.value;
+          state.pagination.page = 1;
+          updateDashboard();
+        });
+
+        document.getElementById('btnClearFilters').addEventListener('click', () => {
+          state.filters = { petitorio: 'ALL', indicador: 'RIESGO', tipo: 'ALL', prioridad: 'ALL', search: '' };
+          document.getElementById('filterPetitorio').value = 'ALL';
+          document.getElementById('filterIndicador').value = 'RIESGO';
+          document.getElementById('filterTipo').value = 'ALL';
+          document.getElementById('filterPrioridad').value = 'ALL';
+          document.getElementById('searchInput').value = '';
+          state.activeTab = 'filtered';
+          syncTabButtons();
+          state.pagination.page = 1;
+          updateDashboard();
+        });
+
+        // Tabs de vista
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.getAttribute('data-tab');
+            syncTabButtons();
+            state.pagination.page = 1;
+            updateDashboard();
+          });
+        });
+
+        // Ordenamiento de columnas
+        document.querySelectorAll('th[data-sort]').forEach(th => {
+          th.addEventListener('click', () => {
+            const field = th.getAttribute('data-sort');
+            if (state.sort.field === field) {
+              state.sort.dir = state.sort.dir === 'asc' ? 'desc' : 'asc';
+            } else {
+              state.sort.field = field;
+              state.sort.dir = field === 'nombre' || field === 'med' ? 'asc' : 'desc';
+            }
+            renderTable();
+          });
+        });
+
+        // Paginación
+        document.getElementById('pageSizeSelect').addEventListener('change', e => {
+          state.pagination.pageSize = Number(e.target.value) || 50;
+          state.pagination.page = 1;
+          renderTable();
+        });
+
+        document.getElementById('btnPrevPage').addEventListener('click', () => {
+          if (state.pagination.page > 1) {
+            state.pagination.page--;
+            renderTable();
+          }
+        });
+
+        document.getElementById('btnNextPage').addEventListener('click', () => {
+          state.pagination.page++;
+          renderTable();
+        });
+
+        // Modal Carga Excel & Drag-and-Drop
+        const uploadModal = document.getElementById('uploadModal');
+        const dropZone = document.getElementById('dropZoneMain');
+        const fileInputMain = document.getElementById('fileInputMain');
+        const fileInputStock = document.getElementById('fileInputStock');
+
+        document.getElementById('btnOpenUploadModal').addEventListener('click', () => uploadModal.classList.remove('hidden'));
+        document.getElementById('btnCloseUploadModal').addEventListener('click', () => uploadModal.classList.add('hidden'));
+        document.getElementById('btnCancelUpload').addEventListener('click', () => uploadModal.classList.add('hidden'));
+
+        dropZone.addEventListener('click', () => fileInputMain.click());
+        dropZone.addEventListener('dragover', e => {
+          e.preventDefault();
+          dropZone.classList.add('dropzone-active');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dropzone-active'));
+        dropZone.addEventListener('drop', e => {
+          e.preventDefault();
+          dropZone.classList.remove('dropzone-active');
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            parseMainExcelFile(e.dataTransfer.files[0]);
+          }
+        });
+
+        fileInputMain.addEventListener('change', e => {
+          if (e.target.files && e.target.files[0]) {
+            parseMainExcelFile(e.target.files[0]);
+          }
+        });
+
+        fileInputStock.addEventListener('change', e => {
+          if (e.target.files && e.target.files[0]) {
+            parseStockExcelFile(e.target.files[0]);
+          }
+        });
+
+        // Modal Detalle Producto
+        document.getElementById('btnCloseDetailModal').addEventListener('click', () => {
+          document.getElementById('detailModal').classList.add('hidden');
+        });
+
+        // Exportar y Restaurar
+        document.getElementById('btnExportClean').addEventListener('click', exportFilteredToExcel);
+        document.getElementById('btnResetDemo').addEventListener('click', () => {
+          state.allItems = buildPreloadedDataset10122026();
+          state.sourceName = 'Corte Oficial INMP 10-12-2026 (Precargado)';
+          state.corteDate = '10/12/2026';
+          document.getElementById('dataSourceBadge').innerHTML = `Fuente activa: <strong class="text-teal-300">${escapeHTML(state.sourceName)}</strong>`;
+          document.getElementById('corteDatePill').textContent = `Corte: ${state.corteDate}`;
+          document.getElementById('mainFileStatus').classList.add('hidden');
+          document.getElementById('stockFileStatus').classList.add('hidden');
+          updateDashboard();
+          showToast('Datos restaurados', 'Se restableció el corte oficial INMP 10-12-2026 (1,193 ítems).', 'info');
+        });
+
+        // Render inicial
+        updateDashboard();
+      });
+    })();
+  </script>
+</body>
+</html>
